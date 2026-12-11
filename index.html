@@ -221,7 +221,8 @@
     .mk-seg { display: flex; padding: 2px; gap: 2px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--edge); }
     #mk-row-in { display: flex; align-items: center; gap: 8px; }
     #mk-tseg { background: #EEF5F7; width: 100%; }       /* 道具の行の背景：気持ち薄く（選んでいる道具を、目立たせる。小メニューの白とは、差を残す） */
-    @media (min-width: 900px) { #mk-row-cap { display: flex; align-items: center; gap: 8px; } }       /* 図形：「塗りつぶし／くり抜き」と「形」は、横に並べる（全体を、2段に収める） */
+    @media (min-width: 900px) { #mk-row-cap { display: flex; align-items: center; gap: 8px; } }
+    @media (min-width: 790px) { #mk-bar.shpm #mk-row-cap, #mk-bar.cutm #mk-row-cap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; } #mk-bar.shpm #mk-row-cap > .mk-seg, #mk-bar.cutm #mk-row-cap > .mk-seg { width: auto; min-width: 0; } #mk-bar.shpm #mk-row-cap > #mk-shapeseg .mk-shape, #mk-bar.cutm #mk-row-cap > #mk-cutseg .mk-cutb { flex: 1 1 0; width: auto; min-width: 0; } }       /* 広い画面も：左（形のマーク）と右（塗りつぶし・枠線・切り抜き）を、同じ幅に */       /* 図形：「塗りつぶし／くり抜き」と「形」は、横に並べる（全体を、2段に収める） */
     @media (min-width: 900px) and (max-width: 1199px) {       /* ふつうの幅のPC・横向きのタブレット：図形のとき、2段に収まるよう、少しだけつめる */
       #mk-bar.shp #mk-ringseg .mk-seg-b, #mk-bar.shp #mk-shapeseg .mk-seg-b { padding: 0 5px; letter-spacing: 0; }
       #mk-bar.shp #mk-row-a .mk-a { padding: 0 6px; }
@@ -278,7 +279,7 @@
     #mk-shapeseg.hol .mk-shape:not([data-shape="arrow"]):not([data-shape="more"]) svg { transform: scale(.79); }       /* くりぬき：図形ボタンを、ふちだけの形に */
     #mk-shapeseg.hol .mk-shape:not([data-shape="arrow"]):not([data-shape="more"]) svg * { fill: none; stroke: currentColor; stroke-width: 4.6px; stroke-linejoin: round; }
     #mk-ringseg .mk-seg-b { font-size: 12px; letter-spacing: .04em; }       /* 「塗りつぶし／くり抜き」は、少し小さく */
-    #mk-ringseg .mk-seg-b:disabled, #mk-bkseg .mk-seg-b:disabled { opacity: .38; }                                 /* 使えない時（何も選んでいない・白抜きの図形に切り抜き）は、うす色 */
+    #mk-ringseg .mk-seg-b:disabled, #mk-bkseg .mk-seg-b:disabled, #mk-shapeseg .mk-seg-b:disabled, #mk-cutseg .mk-seg-b:disabled, #mk-memoseg .mk-seg-b:disabled { opacity: .38; }       /* 編み図を開く前は、図形・切り抜き・メモの小メニューも、白抜き */                                 /* 使えない時（何も選んでいない・白抜きの図形に切り抜き）は、うす色 */
     .mk-seg-b.on { background: var(--seg-on); color: var(--on-text); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--sel-line); }       /* 小メニュー（太さ・濃さ・ペンの先など）も、道具と同じ縁で、選んでいるものを、はっきり */
     #mk-tseg .mk-seg-b.on { background: var(--seg-on); box-shadow: inset 0 0 0 1.5px var(--sel-line); }       /* 道具（なぞる〜かぞえる）：選んでいるものを、はっきり見せる（背景との差を大きく＋縁）。文字は、そのまま、こげ茶 */
     @media (hover: hover) { .mk-seg-b:not(.on):hover { background: #D3E7EE; box-shadow: inset 0 0 0 1.5px rgba(111, 154, 170, .55); } }       /* ホバー：背景（#EAF2F4）と見分けがつくよう、濃く＋うすい縁。選んでいるボタン（#BFDCE6＋濃い縁）よりは、うすい */
@@ -423,9 +424,9 @@
     @media (max-width: 559px) {                       /* スマホ・図形：「塗りつぶし／枠線／切り抜き」と、形のボタン（四角・円・三角・…）を、1行に（濃さのボタンが、なくなったので、入る） */
       #mk-bar.shpm #mk-row-cap > #mk-shapeseg { flex: 0 0 auto; width: auto; order: 6; }
       #mk-bar.shpm #mk-row-cap > #mk-ringseg { order: 7; }
-      @media (min-width: 360px) { #mk-bar.shpm #mk-row-cap > #mk-shapeseg { flex: 1 1 0; min-width: 0; width: auto; } #mk-bar.shpm #mk-row-cap > #mk-shapeseg .mk-shape { flex: 1 1 0; width: auto; min-width: 0; } #mk-bar.shpm #mk-row-cap > #mk-ringseg { flex: 1 1 0; } }       /* 左（図形のマーク）と右（塗りつぶし・枠線・切り抜き）は、幅が1対1。中の項目も、それぞれ同じ幅 */       /* 先に、形（左）→ そのあとに、塗り方（右） */
+      @media (min-width: 0px) { #mk-bar.shpm #mk-row-cap > #mk-shapeseg { flex: 1 1 0; min-width: 0; width: auto; } #mk-bar.shpm #mk-row-cap > #mk-shapeseg .mk-shape { flex: 1 1 0; width: auto; min-width: 0; } #mk-bar.shpm #mk-row-cap > #mk-ringseg { flex: 1 1 0; } }       /* 左（図形のマーク）と右（塗りつぶし・枠線・切り抜き）は、幅が1対1。中の項目も、それぞれ同じ幅 */       /* 先に、形（左）→ そのあとに、塗り方（右） */
       #mk-bar.shpm #mk-row-cap > #mk-shapeseg .mk-shape { flex: none; width: 34px; min-width: 34px; padding: 0; }
-      @media (min-width: 360px) { #mk-bar.shpm #mk-row-cap > #mk-shapeseg .mk-shape { flex: 1 1 0; width: auto; min-width: 0; } }
+      @media (min-width: 0px) { #mk-bar.shpm #mk-row-cap > #mk-shapeseg .mk-shape { flex: 1 1 0; width: auto; min-width: 0; } }
       #mk-bar.shpm #mk-row-cap > #mk-ringseg .mk-seg-b { padding: 0 4px; }
     }
     @media (max-width: 374px) {                       /* 小さめのスマホ：ボタンが多いので、少し小さくして、1段に収める */
@@ -598,6 +599,15 @@
     #modal-msg { white-space: pre-line; }
     #shape-pop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(70, 105, 120, .30); }
     #shape-pop[hidden] { display: none; }
+    #sp-grid.hol .sp-item:not([data-v="freeh"]):not([data-v="arch-u"]) svg { transform: scale(.79); }       /* 図形一覧：枠線のときは、ふちだけの絵（小メニューと同じ） */
+    #sp-grid.hol .sp-item:not([data-v="freeh"]):not([data-v="arch-u"]) svg * { fill: none; stroke: currentColor; stroke-width: 4.6px; stroke-linejoin: round; }
+    #sp-grid.cutm .sp-item:not([data-v="freeh"]):not([data-v="arch-u"]) svg { transform: scale(.93); }       /* 切り抜きのときは、点線の絵（小メニューと同じ） */
+    #sp-grid.cutm .sp-item:not([data-v="freeh"]):not([data-v="arch-u"]) svg * { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .01 3; }
+    #stamp-pop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(70, 105, 120, .30); }
+    #stamp-pop[hidden] { display: none; }
+    #stamp-pop .stp-grid { grid-template-columns: repeat(4, 1fr); }
+    .stp-grid .sp-item { min-height: 58px; }
+    .stp-grid .sp-item img { width: 30px; height: 30px; }
     .sp-card { width: 100%; max-width: 340px; max-height: 80vh; overflow: auto; background: var(--surface); border: 1.5px solid var(--edge); border-radius: var(--radius); padding: 18px 16px 16px; text-align: center; box-shadow: 0 4px 12px rgba(70, 105, 120, .24); }
     .sp-title { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--text); }
     .sp-title small { display: block; font-family: 'Cormorant', serif; font-weight: 500; font-size: 15px; letter-spacing: .16em; color: var(--sel-line); }
@@ -869,6 +879,7 @@
     body.menu-open #menu-head .mi-bars { display: none; }
     #mk-cutseg .mk-cutb { padding: 0 11px; min-width: 40px; flex: 1 1 0; }
     #mk-cutseg .mk-cutb svg * { fill: none !important; stroke: currentColor; stroke-width: 2.2px; stroke-dasharray: .1 2.7; stroke-linecap: round; stroke-linejoin: round; }       /* 切り抜き：点線の形 */
+    #mk-cutseg .mk-cutb[data-cutshape="free"] { display: none !important; }       /* フリーハンドは、小メニューには出さない（図形一覧の中だけ。塗りつぶし・枠線と同じ）。選んでいる間は「…」が青 */
     #mk-cutseg .mk-cutb[data-cutshape="more"] svg * { fill: currentColor !important; stroke: none; }
     #mk-cutseg:not(.fromsel) .mk-cutb[data-cutshape="oval"] { display: none; }       /* 図形から来た時は、図形モードと同じ ■ ● ▲ … だけ（楕円・フリーは、選択モードだけ） */
     #mk-cutseg .mk-cutb svg { width: 20px; height: 20px; }       /* 切り抜きの形ボタン（四角・円・楕円・正三角形・フリー） */
@@ -963,6 +974,8 @@
     }
     @media (min-width: 700px) { .cb-ws .mk-w .cb-txt { display: none; } .cb-ws .mk-w { padding: 0 19px; } }       /* 2026.12.08 太さの文字（細・中・太）は、いらない（丸の大きさで分かる）。どの広い幅でも、丸だけ */
     @media (min-width: 790px) and (max-width: 899px) { #mk-bar.shp #mk-row-cap { flex-direction: row; gap: 8px; } }       /* 2026.12.08 図形：幅に余裕がある時は、形・塗り方・色を、1行に横に並べて、中央にそろえる（これより細い幅は、縦に積んだまま） */
+    @media (min-width: 560px) and (max-width: 789px) { #mk-bar.shp #mk-row-cap > #mk-shapeseg .mk-shape, #mk-bar.cutm #mk-row-cap > #mk-cutseg .mk-cutb { flex: 1 1 0; width: auto; min-width: 0; } }       /* 上下に重ねる幅も：形のボタンを、同じ間隔で、幅いっぱいに並べる */
+    @media (min-width: 560px) and (max-width: 899px) { #mk-bar.shp #mk-row-cap, #mk-bar.cutm #mk-row-cap { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; } #mk-bar.shp #mk-row-cap > .mk-seg, #mk-bar.cutm #mk-row-cap > .mk-seg { width: auto; min-width: 0; } #mk-bar.shp #mk-row-cap > #mk-shapeseg .mk-shape, #mk-bar.cutm #mk-row-cap > #mk-cutseg .mk-cutb { flex: 1 1 0; width: auto; min-width: 0; } }       /* この幅も：左（形のマーク）と右（塗りつぶし・枠線・切り抜き）を、同じ幅に */
     @media (min-width: 560px) and (max-width: 899px) {       /* 2026.12.08 縦向きのiPadなど：2段目の大メニュー・3段目の設定を、中央にそろえる（行の数は、そのまま） */
       #mk-bar { justify-content: center; }
       #mk-card #mk-tseg { width: fit-content; margin-left: auto; margin-right: auto; }
@@ -996,6 +1009,8 @@
     @media (min-width: 900px) and (max-width: 1099px) { #mk-bar.shp:not(:has(#mk-row-w:not(.off))) #mk-shapeseg .mk-shape { padding: 0 6px; } }
     #mk-shapeseg.hol .mk-shape[data-shape="freeh"] svg { transform: scale(.95) !important; }       /* 枠線：フリーハンドのマークは、ふちを少し細く（穴がつぶれないように） */
     #mk-shapeseg.hol .mk-shape[data-shape="freeh"] svg * { stroke-width: 3.2px !important; }
+    @media (min-width: 481px) { #mk-tseg .mk-seg-b, #mk-tseg #more-btn, #mk-tseg #pen-btn { font-size: 12px; } }       /* 大メニューの名前：少し小さく（タブレット幅） */
+    @media (min-width: 900px) { #mk-tseg .mk-seg-b, #mk-tseg #more-btn, #mk-tseg #pen-btn { font-size: 13px; } }       /* 大メニューの名前：少し小さく（広い画面） */
 </style>
 </head>
 <body>
@@ -1094,22 +1109,23 @@
           </div><div class="mk-seg" id="mk-shapeseg" hidden>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape" data-shape="rect" aria-label="四角" data-tip="四角"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" fill="currentColor"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape" data-shape="fill" aria-label="円" data-tip="円"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="currentColor"/></svg></button>
-            <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape" data-shape="freeh" aria-label="フリーハンド" data-tip="フリーハンド（なぞった形）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15c-1-5 2-10 7-10 3 0 4 3 7 2 3-1 4 3 3 6-1 3-4 4-7 3-2-1-3-3-5-2-2 1-4 2-5 1z" fill="currentColor"/></svg></button>
+            <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape mk-inlist" data-shape="freeh" aria-label="フリーハンド" data-tip="フリーハンド（なぞった形）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.78 6.19 A4.3 4.3 0 0 1 16.22 6.19 A4.3 4.3 0 0 1 18.83 14.22 A4.3 4.3 0 0 1 12.00 19.18 A4.3 4.3 0 0 1 5.17 14.22 A4.3 4.3 0 0 1 7.78 6.19z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape mk-inlist" data-shape="oval" aria-label="楕円" data-tip="楕円"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6" fill="currentColor"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape mk-inlist" data-shape="tri-iso" aria-label="二等辺三角形" data-tip="二等辺三角形"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4L19.5 19.5h-15z" fill="currentColor"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape" data-shape="tri-equi" aria-label="正三角形" data-tip="正三角形"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L20.5 18.2h-17z" fill="currentColor"/></svg></button>
-            <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape mk-inlist" data-shape="arrow" aria-label="矢印" data-tip="矢印"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M13.5 5.5L20.5 12l-7 6.5z" fill="currentColor"/></svg></button>
+
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-shape" data-shape="more" aria-label="図形一覧" data-tip="図形一覧（ほかの形）"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="18" cy="12" r="2.1" fill="currentColor"/></svg><span id="mk-shapecur" class="mk-cur"></span></button>
           </div><div class="mk-seg" id="mk-cutseg" hidden>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="rect" aria-label="切り抜き：四角" data-tip="切り抜き：四角"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect pathLength="60" x="4.5" y="4.5" width="15" height="15" fill="currentColor" stroke="none"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="circle" aria-label="切り抜き：円" data-tip="切り抜き：円"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle pathLength="54" cx="12" cy="12" r="8.5" fill="currentColor" stroke="none"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="oval" aria-label="切り抜き：楕円" data-tip="切り抜き：楕円"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5" fill="currentColor" stroke="none"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="tri" aria-label="切り抜き：正三角形" data-tip="切り抜き：正三角形"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4L19.5 19.5h-15z" fill="currentColor" stroke="none"/></svg></button>
-            <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="free" aria-label="切り抜き：フリー（なぞって切り抜く）" data-tip="切り抜き：フリー（なぞって切り抜く）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path pathLength="64" d="M3.5 15c-1-5 2-10 7-10 3 0 4 3 7 2 3-1 4 3 3 6-1 3-4 4-7 3-2-1-3-3-5-2-2 1-4 2-5 1z"/></svg></button>
+            <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="free" aria-label="切り抜き：フリー（なぞって切り抜く）" data-tip="切り抜き：フリー（なぞって切り抜く）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M7.78 6.19 A4.3 4.3 0 0 1 16.22 6.19 A4.3 4.3 0 0 1 18.83 14.22 A4.3 4.3 0 0 1 12.00 19.18 A4.3 4.3 0 0 1 5.17 14.22 A4.3 4.3 0 0 1 7.78 6.19z" pathLength="60"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-cutb" data-cutshape="more" aria-label="切り抜き：図形一覧から選ぶ" data-tip="図形一覧から選ぶ（扇形・菱形・玉編みなど）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="6" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="18" cy="12" r="2.1"/></svg></button>
           </div><div class="mk-seg" id="mk-memoseg" hidden>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-memo" data-memo="pen" aria-label="メモペン（ペンで字を書く）" data-tip="メモペン（ペンで字を書く）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4L16.2 4.8a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.6L8.5 18.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 7l3 3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
             <button type="button" class="mk-seg-b mk-cap mk-ring mk-memo" data-memo="text" aria-label="文字を置く" data-tip="文字を置く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="mk-seg-b mk-cap mk-ring mk-memo" data-memo="stamp" aria-label="スタンプ（矢印・記号を置く）" data-tip="スタンプ（矢印・記号を置く）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor"/></svg></button>
           </div></div>
           <!-- かぞえる▼ -->
           <div id="tl-row" hidden>
@@ -1327,6 +1343,13 @@
     <button type="button" class="pill-btn" id="sp-close">とじる</button>
   </div>
 </div>
+<div id="stamp-pop" hidden>
+  <div class="sp-card" role="dialog" aria-modal="true" aria-label="スタンプ一覧">
+    <div class="sp-title">スタンプ<small>Stamps</small></div>
+    <div id="stp-grid" class="sp-grid stp-grid"></div>
+    <button type="button" class="pill-btn" id="stp-close">とじる</button>
+  </div>
+</div>
 <div id="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true">
     <p id="modal-msg"></p>
@@ -1438,7 +1461,7 @@
     var s0 = JSON.parse(localStorage.getItem(SKEY));
     if (s0) {
       // 道具：最後に使った「塗る道具」（なぞる・直線・四角・円）から始める。消しゴム・選択・かぞえるで終わっていても、その前の塗る道具にする（保存の項目が無い古いデータは、保存されていた道具が塗る道具ならそれ、違えば「なぞる」）
-      var PAINT_TOOLS = ['pen', 'line', 'rect', 'ellipse', 'arrow', 'tri', 'arch', 'fan', 'dia', 'half', 'hex', 'lens', 'free', 'my', 'bucket'];
+      var PAINT_TOOLS = ['pen', 'line', 'rect', 'ellipse', 'tri', 'arch', 'fan', 'dia', 'half', 'hex', 'lens', 'free', 'my', 'bucket'];
       if (PAINT_TOOLS.indexOf(s0.last) >= 0) PEN.last = s0.last; else if (PAINT_TOOLS.indexOf(s0.tool) >= 0) PEN.last = s0.tool;
       PEN.tool = PEN.last;
       if (['pen', 'line', 'bucket'].indexOf(s0.penSub) >= 0) PEN.penSub = s0.penSub;       // 「ペン」で、最後に使った塗り方
@@ -1447,13 +1470,13 @@
       if (s0.rulerFree === true) PEN.rulerFree = true;       // 自由定規（段ごとの形）で終わったら、次も自由定規
       if (typeof s0.myId === 'string') PEN.myId = s0.myId;
       PEN.bkR = 1;       // 塗る：近く／広め／つながり全部
-      if (s0.shape === 'rect' || s0.shape === 'ellipse' || s0.shape === 'arrow' || s0.shape === 'tri' || s0.shape === 'arch' || s0.shape === 'fan' || s0.shape === 'dia' || s0.shape === 'half' || s0.shape === 'hex' || s0.shape === 'lens' || s0.shape === 'free') PEN.shape = s0.shape; else if (PEN.last === 'rect' || PEN.last === 'ellipse' || PEN.last === 'arrow' || PEN.last === 'tri' || PEN.last === 'arch') PEN.shape = PEN.last;       // 図形：最後に使った、四角か円
+      if (s0.shape === 'rect' || s0.shape === 'ellipse' || s0.shape === 'tri' || s0.shape === 'arch' || s0.shape === 'fan' || s0.shape === 'dia' || s0.shape === 'half' || s0.shape === 'hex' || s0.shape === 'lens' || s0.shape === 'free') PEN.shape = s0.shape; else if (PEN.last === 'rect' || PEN.last === 'ellipse' || PEN.last === 'tri' || PEN.last === 'arch') PEN.shape = PEN.last;       // 図形：最後に使った、四角か円
       if (s0.oval === true) PEN.oval = true;       // 円か、楕円か（前回の続き）
       if (s0.arch === 'u') PEN.arch = 'u';       // 半円は、上むきの1つだけ（向きは、回転で変える）。前に「下むき」を選んでいても、上むきから
       if (typeof s0.fanAng === 'number' && s0.fanAng >= 20 && s0.fanAng <= 175) PEN.fanAng = Math.round(s0.fanAng);       // 扇形の開き（前回の続き）
       if (s0.tri === 'iso' || s0.tri === 'equi') PEN.tri = s0.tri;       // 三角形：二等辺／正三角形（前回の続き）
       if (s0.eraseW === 8 || s0.eraseW === 18 || s0.eraseW === 36) PEN.eraseW = s0.eraseW;       // 消しゴムの大きさ（細・中・太）
-      if (s0.memo === 'pen' || s0.memo === 'text') PEN.memo = s0.memo;                           // メモ：ペン／文字
+      if (s0.memo === 'pen' || s0.memo === 'text' || s0.memo === 'stamp') PEN.memo = s0.memo; if (typeof s0.memoStamp === 'number' && s0.memoStamp >= 0 && s0.memoStamp < 17) PEN.stampIdx = s0.memoStamp | 0;                           // メモ：ペン／文字
       if (/^#[0-9a-fA-F]{6}$/.test(s0.memoColor)) PEN.memoColor = s0.memoColor;
       if (/^#[0-9a-fA-F]{6}$/.test(s0.rulerColor)) PEN.rulerColor = s0.rulerColor;
       PEN.rulerOne = /^#[0-9a-fA-F]{6}$/.test(s0.rulerOne) ? s0.rulerOne : PEN.rulerColor;       // 「ひと色」の板の色（前の版の保存では、それまでの定規の色）
@@ -1482,9 +1505,10 @@
   if (!PEN.penSeen && PEN.input === 'pen') PEN.input = 'hand';
   function saveSt() {
     if (!storageOk) return;
-    try { localStorage.setItem(SKEY, JSON.stringify({ ringBtn: PEN.ringBtn, cutStep: PEN.cutStep, myId: PEN.myId, bkR: PEN.bkR, mono: mono, fade: fade, cap: PEN.cap, ring: PEN.ring, oval: PEN.oval, tri: PEN.tri, arch: PEN.arch, fanAng: PEN.fanAng, cutShape: PEN.cutShape, tool: PEN.tool, last: PEN.last, penSub: PEN.penSub, shape: PEN.shape, eraseW: PEN.eraseW, memo: PEN.memo, memoColor: PEN.memoColor, rulerColor: PEN.rulerColor, rulerOne: PEN.rulerOne, rulerSplit: PEN.rulerSplit, cpHide: PEN.cpHide, rulerLink: PEN.rulerLink, rulerFree: PEN.rulerFree, mtHow: PEN.mtHow, mtShape: PEN.mtShape, rulerRows: PEN.rulerRows, memoW: PEN.memoW, custom: PEN.custom, memoCustom: PEN.memoCustom, tallyColor: PEN.tallyColor, input: PEN.input, penDetected: PEN.penSeen, color: PEN.color, alpha: PEN.alpha, width: PEN.width, pos: panelPos ? { r: Math.round(panelPos.r), t: Math.round(panelPos.t) } : null, cpos: cpPos ? { r: Math.round(cpPos.r), b: Math.round(cpPos.b) } : null })); } catch (e) {}
+    try { localStorage.setItem(SKEY, JSON.stringify({ ringBtn: PEN.ringBtn, cutStep: PEN.cutStep, myId: PEN.myId, bkR: PEN.bkR, mono: mono, fade: fade, cap: PEN.cap, ring: PEN.ring, oval: PEN.oval, tri: PEN.tri, arch: PEN.arch, fanAng: PEN.fanAng, cutShape: PEN.cutShape, tool: PEN.tool, last: PEN.last, penSub: PEN.penSub, shape: PEN.shape, eraseW: PEN.eraseW, memo: PEN.memo, memoStamp: PEN.stampIdx || 0, memoColor: PEN.memoColor, rulerColor: PEN.rulerColor, rulerOne: PEN.rulerOne, rulerSplit: PEN.rulerSplit, cpHide: PEN.cpHide, rulerLink: PEN.rulerLink, rulerFree: PEN.rulerFree, mtHow: PEN.mtHow, mtShape: PEN.mtShape, rulerRows: PEN.rulerRows, memoW: PEN.memoW, custom: PEN.custom, memoCustom: PEN.memoCustom, tallyColor: PEN.tallyColor, input: PEN.input, penDetected: PEN.penSeen, color: PEN.color, alpha: PEN.alpha, width: PEN.width, pos: panelPos ? { r: Math.round(panelPos.r), t: Math.round(panelPos.t) } : null, cpos: cpPos ? { r: Math.round(cpPos.r), b: Math.round(cpPos.b) } : null })); } catch (e) {}
   }
   var strokes = [], hist = [], redoH = [], cur = null, ver = 0, cacheKey = '';
+  var cacheHasInk = true, cacheVerN = -1, cacheW = 0, cacheH = 0, cacheS = 1, cacheOX = 0, cacheOY = 0, rebuildT = 0;
   var cacheViewKey = '', cacheLen = 0, appendHint = null, appendVer = -1;       // 描き置きの、足すだけ更新用：見え方／描き置きの本数／いま描き終えた1本／その時のver
   var painting = false, pid = null, penStroke = false, held = false, holdTimer = null, strokeT0 = 0, startPt = null, maxMove = 0;
   var selWasEngaged = false, panStart = null, panT0 = 0, panMove = 0;       // 選んでいる線があった時の「タップで解除」用（selWasEngaged：触れた時に、選んでいる線があったか／pan〜：ペンモードの指の、タップ判定）
@@ -2438,7 +2462,7 @@
     var bkMode = PEN.tool === 'bucket'; $('mk-bkseg').hidden = true;       // 「狭く／広く」の切り替えは、やめた（いつも、狭く）
      Array.prototype.forEach.call($('mk-bkseg').querySelectorAll('.mk-bk'), function (b) { b.classList.toggle('on', +b.getAttribute('data-bk') === PEN.bkR); b.disabled = !img || (bkMode && isGridChart()); });       // マス目の編み図では、狭く・広くは、使わない（白抜き）
     capSeg.hidden = ringMode || shapeMode || memoMode || bkMode; var ringShape = !cutMode && (PEN.tool === 'rect' || PEN.tool === 'ellipse' || PEN.tool === 'tri' || (PEN.tool === 'dia' || PEN.tool === 'half' || PEN.tool === 'hex' || PEN.tool === 'free') || PEN.tool === 'lens' || PEN.tool === 'my' || PEN.tool === 'fan'); var ringUnsup = shapeMode && !cutMode && !ringShape; var selEmpty = !!img && PEN.tool === 'select' && !tg0; $('mk-ringseg').hidden = !(ringMode || cutMode || ringShape || ringUnsup) || selEmpty; $('sel-hint').hidden = !selEmpty; $('mk-bar').classList.toggle('selhint', selEmpty);       // 2026.12.08 「選択」で、何も選んでいない時は、塗り方のボタンを出さず、案内の文だけ       // 枠線・切り抜きに対応していない図形（矢印・半円・記号を塗る）でも、隠さずに、うす色にする
-     $('mk-shapeseg').hidden = !(shapeMode && !cutMode); $('mk-cutseg').hidden = !cutMode; $('mk-bar').classList.toggle('cutm', cutMode); Array.prototype.forEach.call($('mk-cutseg').querySelectorAll('.mk-cutb'), function (b) { var cv0 = b.getAttribute('data-cutshape'); b.classList.toggle('on', cv0 === 'more' ? (PEN.cutShape === 'dia' || PEN.cutShape === 'lens' || PEN.cutShape === 'fan' || PEN.cutShape === 'half' || PEN.cutShape === 'band' || PEN.cutShape === 'my' || PEN.cutShape === 'tri') : cv0 === PEN.cutShape); }); $('mk-memoseg').hidden = !memoMode;
+     $('mk-shapeseg').hidden = !(shapeMode && !cutMode); $('mk-cutseg').hidden = !cutMode; $('mk-bar').classList.toggle('cutm', cutMode); Array.prototype.forEach.call($('mk-cutseg').querySelectorAll('.mk-cutb'), function (b) { var cv0 = b.getAttribute('data-cutshape'); b.classList.toggle('on', cv0 === 'more' ? (PEN.cutShape === 'dia' || PEN.cutShape === 'lens' || PEN.cutShape === 'fan' || PEN.cutShape === 'half' || PEN.cutShape === 'band' || PEN.cutShape === 'my' || PEN.cutShape === 'tri' || PEN.cutShape === 'free') : cv0 === PEN.cutShape); }); $('mk-memoseg').hidden = !memoMode;
     Array.prototype.forEach.call($('mk-memoseg').querySelectorAll('.mk-memo'), function (b) { b.classList.toggle('on', b.getAttribute('data-memo') === PEN.memo); b.disabled = !img; });
     Array.prototype.forEach.call($('mk-shapeseg').querySelectorAll('.mk-shape'), function (b) {
       var v = b.getAttribute('data-shape');
@@ -2468,7 +2492,7 @@
     if (capTarget()) applyToSel({ cap: v }, true);
     updateCapSeg(); requestDraw(false);
   });
-  function cutShapeFromV(v) { if (v.indexOf('my:') === 0) return 'my'; return v === 'rect' ? 'rect' : v === 'fill' ? 'circle' : v === 'oval' ? 'oval' : (v === 'tri-iso' || v === 'tri-equi') ? 'tri' : (v === 'dia' || v === 'hex' || v === 'lens' || v === 'fan') ? v : (v === 'arch-u' || v === 'arch-d') ? 'band' : v === 'half-u' ? 'half' : null; }
+  function cutShapeFromV(v) { if (v.indexOf('my:') === 0) return 'my'; return v === 'rect' ? 'rect' : v === 'fill' ? 'circle' : v === 'oval' ? 'oval' : (v === 'tri-iso' || v === 'tri-equi') ? 'tri' : (v === 'dia' || v === 'hex' || v === 'lens' || v === 'fan') ? v : v === 'freeh' ? 'free' : (v === 'arch-u' || v === 'arch-d') ? 'band' : v === 'half-u' ? 'half' : null; }
   function pickShape(v) {
     if (v.indexOf('my:') === 0) {                    // マイ図形（保存した形）
       var mid = v.slice(3); if (!myGet(mid)) return;
@@ -2511,7 +2535,7 @@
     { v: 'arch-u', label: '半円（ふち）', svg: '<path d="M3.5 18.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' },
     { v: 'fan', label: '扇形', svg: '<path d="M12 20.5L4.6 9.2A9.2 9.2 0 0 1 19.4 9.2z" fill="currentColor"/>' },
     { v: 'lens', label: '玉編み', svg: '<path d="M12 3C18 8 18 16 12 21C6 16 6 8 12 3z" fill="currentColor"/>' },
-    { v: 'arrow' },      // 小メニューと同じ形は、ボタンの絵を、そのまま使う
+    { v: 'freeh' },      // フリーハンド（2026.12.09：矢印は、メモのスタンプへ移した。一覧の最後）。小メニューと同じ形は、ボタンの絵を、そのまま使う
   ];
   function shapeOn(v) { if (v.indexOf('my:') === 0) return (PEN.tool === 'cut' ? PEN.cutShape === 'my' : PEN.tool === 'my') && PEN.myId === v.slice(3); if (PEN.tool === 'cut') return cutShapeFromV(v) === PEN.cutShape; return v === 'bucket' ? PEN.tool === 'bucket' : v === 'lens' ? PEN.tool === 'lens' : v === 'dia' ? PEN.tool === 'dia' : v === 'hex' ? PEN.tool === 'hex' : v === 'fan' ? PEN.tool === 'fan' : v === 'half-u' ? PEN.tool === 'half' : v === 'rect' ? PEN.tool === 'rect' : v === 'arrow' ? PEN.tool === 'arrow' : (v === 'tri-iso' || v === 'tri-equi') ? (PEN.tool === 'tri' && PEN.tri === v.slice(4)) : (v === 'arch-u' || v === 'arch-d') ? (PEN.tool === 'arch' && PEN.arch === v.slice(5)) : (PEN.tool === 'ellipse' && (v === 'oval') === !!PEN.oval); }
   function openShapePop() {
@@ -2519,16 +2543,23 @@
     SHAPE_LIST.forEach(function (it) {
       var src = $('mk-shapeseg').querySelector('[data-shape="' + it.v + '"]'), b = document.createElement('button');
       b.type = 'button'; b.className = 'sp-item' + (shapeOn(it.v) ? ' on' : ''); b.setAttribute('data-v', it.v);
+      var FLW = 'M7.78 6.19 A4.3 4.3 0 0 1 16.22 6.19 A4.3 4.3 0 0 1 18.83 14.22 A4.3 4.3 0 0 1 12.00 19.18 A4.3 4.3 0 0 1 5.17 14.22 A4.3 4.3 0 0 1 7.78 6.19z';       // フリーハンドの花：塗りつぶし＝ぬりの花／枠線＝ふちの花／切り抜き＝点線の花（いまの塗り方に合わせて、絵を変える）
+      if (it.v === 'freeh') { var fm = PEN.tool === 'cut' ? 'cut' : ($('mk-shapeseg').classList.contains('hol') ? 'hol' : 'fill'); it = { v: it.v, label: 'フリーハンド', svg: fm === 'cut' ? '<path d="' + FLW + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray=".01 3" pathLength="60"/>' : fm === 'hol' ? '<path d="' + FLW + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>' : '<path d="' + FLW + '" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>' }; }
       var label = it.label || (src ? src.getAttribute('aria-label') : it.v), svg = it.svg ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + it.svg + '</svg>' : (src ? src.innerHTML : '');
       b.innerHTML = svg + '<span>' + label + '</span>'; g.appendChild(b);
     });
-    if (myList.length) {                             // マイ図形：保存した形（✕で、削除）
-      var hd = document.createElement('div'); hd.className = 'sp-sub'; hd.textContent = 'マイ図形（' + myList.length + '/' + MY_MAX + '）'; g.appendChild(hd);
-      myList.forEach(function (t) {
+    var myVisList = myOfMode(myModeNow());       // いまの塗り方で保存したものだけ
+    if (myVisList.length) {                             // マイ図形：保存した形（✕で、削除）
+      var hd = document.createElement('div'); hd.className = 'sp-sub'; hd.textContent = 'マイ図形（' + myVisList.length + '/' + MY_MAX + '）'; g.appendChild(hd);
+      myVisList.forEach(function (t) {
         var b2 = document.createElement('div'); b2.className = 'sp-item sp-my' + (shapeOn('my:' + t.id) ? ' on' : ''); b2.setAttribute('role', 'button'); b2.setAttribute('tabindex', '0'); b2.setAttribute('data-v', 'my:' + t.id);
         b2.innerHTML = mySvg(t) + '<span>マイ図形</span><button type="button" class="sp-del" data-del="' + t.id + '" aria-label="この図形を消す" title="この図形を消す">×</button>'; g.appendChild(b2);
+        if (myModeNow() !== 'fill' && t.m !== 'cut') Array.prototype.forEach.call(b2.querySelectorAll('svg path'), function (pe, pi) { var cc = myColOf(t, pi); if (typeof cc[0] === 'string' && /^#[0-9a-fA-F]{6}$/.test(cc[0])) pe.style.stroke = cc[0]; });       // 枠線・切り抜きの一覧も、保存した色で出す
       });
     }
+    var gm = PEN.tool === 'cut' ? 'cutm' : ($('mk-shapeseg').classList.contains('hol') ? 'hol' : '');       // いまの塗り方：切り抜き／枠線／塗りつぶし
+    g.classList.toggle('hol', gm === 'hol'); g.classList.toggle('cutm', gm === 'cutm');
+    if (gm === 'cutm') Array.prototype.forEach.call(g.querySelectorAll('.sp-item:not([data-v="freeh"]):not([data-v="arch-u"]) svg *'), function (el) { el.setAttribute('pathLength', '60'); });       // 点が、一周で、等間隔になるように
     $('shape-pop').hidden = false;
   }
   function closeShapePop() { $('shape-pop').hidden = true; }
@@ -2542,9 +2573,29 @@
     if (v === 'more') { openShapePop(); return; }
     pickShape(v);
   });
+  function stampIcon(it) {                           // 一覧の絵：スタンプと同じ描き方で、小さな画像にする
+    var cv2 = document.createElement('canvas'), D = 60; cv2.width = cv2.height = D; var c2 = cv2.getContext('2d');
+    c2.translate(D / 2, D / 2); c2.rotate(it.r * Math.PI / 180); drawStampGlyph(c2, it.k, D * 0.8, it.n ? MEMO_COLORS[1] : MEMO_COLORS[0], ''); return cv2.toDataURL();
+  }
+  function openStampPop() {
+    var g = $('stp-grid'); g.innerHTML = ''; var lastN = -1;
+    STAMP_LIST.forEach(function (it, i) {
+      if ((it.n ? 1 : 0) !== lastN) { lastN = it.n ? 1 : 0; var hd = document.createElement('div'); hd.className = 'sp-sub'; hd.textContent = lastN ? '付せん（中に、文字を書けます）' : '矢印・記号'; g.appendChild(hd); }
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sp-item' + (i === (PEN.stampIdx || 0) ? ' on' : ''); b.setAttribute('data-i', i);
+      b.setAttribute('aria-label', it.n ? '付せん' : it.k === 'arrow' ? '矢印' : it.k); b.innerHTML = '<img alt="" src="' + stampIcon(it) + '">'; g.appendChild(b);
+    });
+    $('stamp-pop').hidden = false;
+  }
+  function closeStampPop() { $('stamp-pop').hidden = true; }
+  $('stp-grid').addEventListener('click', function (e) { var b = e.target.closest('.sp-item'); if (!b) return; PEN.stampIdx = +b.getAttribute('data-i'); saveSt(); closeStampPop(); });
+  $('stp-close').addEventListener('click', closeStampPop);
+  $('stamp-pop').addEventListener('pointerdown', function (e) { if (e.target === $('stamp-pop')) closeStampPop(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('stamp-pop').hidden) closeStampPop(); });
   $('mk-memoseg').addEventListener('click', function (e) {          // メモの小メニュー：ペン／文字
     var b = e.target.closest('.mk-memo'); if (!b || b.disabled) return;
-    PEN.memo = b.getAttribute('data-memo'); saveSt(); syncUI();
+    var mv = b.getAttribute('data-memo'), again = PEN.memo === mv;
+    PEN.memo = mv; saveSt(); syncUI();
+    if (mv === 'stamp') openStampPop(again ? 'again' : 'first');       // スタンプ：選んだ時と、もう一度押した時に、一覧を開く
   });
   var cutBack = 'rect';       // 切り抜きの前に使っていた図形の道具
   $('mk-cutseg').addEventListener('click', function (e) {       // 切り抜きの形：四角・円・楕円・正三角形・フリー
@@ -2664,6 +2715,7 @@
     c.restore();
   }
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { requestDraw(); });       // フォントが読み込まれたら、描きなおす
+  var lastVkey = '', hqTimer = 0;
   function drawChart(dpr) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -2671,11 +2723,14 @@
     drawAreaHint(ctx, dpr);                         // 案内は、画像のうしろ（先に描く）
     var iw = img.naturalWidth, ih = img.naturalHeight;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
+    var vkey = scale + ',' + offsetX + ',' + offsetY, moving = vkey !== lastVkey; lastVkey = vkey;       // 拡大・移動の最中は、軽い描き方（なめらかさは「low」）。止まって0.2秒たったら、きれいに描き直す（スマホで、拡大が重くなるのを防ぐ）
+    if (moving) { clearTimeout(hqTimer); hqTimer = setTimeout(function () { requestDraw(); }, 200); }
+    var shL = offsetX, shT = offsetY, shR = offsetX + iw * scale, shB = offsetY + ih * scale, covers = shL < -20 && shT < -20 && shR > window.innerWidth + 20 && shB > window.innerHeight + 20;       // 画像が画面いっぱいに広がっている時は、ふちの影は見えないので、描かない
     ctx.save();                                   // 紙のように、白い下地とやさしい影をつける
-    ctx.shadowColor = 'rgba(70,105,120,.34)'; ctx.shadowBlur = 7 * dpr; ctx.shadowOffsetY = 2 * dpr;
+    if (!covers) { ctx.shadowColor = 'rgba(70,105,120,.34)'; ctx.shadowBlur = 7 * dpr; ctx.shadowOffsetY = 2 * dpr; }
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, iw, ih);
     ctx.restore();
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = moving ? 'low' : 'high';
     if (fade && !fadeSrc) ctx.globalAlpha = FADE_ALPHA;           // 変換に失敗した時だけ、全体を、半透明で描く（ふだんは、色の所だけ、うすくした画像を使う）
     ctx.drawImage(viewSrc(), 0, 0, iw, ih);
     ctx.globalAlpha = 1;
@@ -2816,7 +2871,49 @@
     c.drawImage(gOff, 0, 0, gw, gh, bx, by, gw / k, gh / k);       // 全体に、濃さをかけて、写す（中もふちも、同じ濃さ）
   }
   var TEXT_FONT = '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif', TEXT_LH = 1.35, textCache = {}, textMeasCtx = document.createElement('canvas').getContext('2d');
+  /* ---------- メモのスタンプ（2026.12.09）：文字の仲間として持つ（tx が 'stamp:名前'）。大きさ・色・回転・動かす・消す・保存は、文字と同じ。絵は、自分で描いたもの ---------- */
+  var STAMP_PREFIX = 'stamp:', STAMP_SIZE_K = 2.6, NOTE_SIZE_K = 5.5;       // スタンプは、文字より、大きめに置く
+  var STAMP_LIST = [       // k＝名前／r＝置いた時の向き（右むきを0として、時計まわりに、45度ずつ）／n＝1：付せん（中に、文字を書ける）
+    { k: 'arrow', r: 0 }, { k: 'arrow', r: 45 }, { k: 'arrow', r: 90 }, { k: 'arrow', r: 135 },
+    { k: 'arrow', r: 180 }, { k: 'arrow', r: 225 }, { k: 'arrow', r: 270 }, { k: 'arrow', r: 315 },
+    { k: 'check', r: 0 }, { k: 'ring', r: 0 }, { k: 'cross', r: 0 }, { k: 'tri', r: 0 },
+    { k: 'note-bubble', r: 0, n: 1 }, { k: 'note-square', r: 0, n: 1 }, { k: 'note-star', r: 0, n: 1 }, { k: 'note-heart', r: 0, n: 1 }, { k: 'note-flower', r: 0, n: 1 }
+  ];
+  function stampKey(st) { return st.tx.slice(STAMP_PREFIX.length).split('\n')[0]; }
+  function stampText(st) { var p = st.tx.indexOf('\n'); return p < 0 ? '' : st.tx.slice(p + 1); }       // 付せんの文字（'stamp:名前' のあとの、改行から先）
+  function isNote(st) { return isStamp(st) && stampKey(st).indexOf('note-') === 0; }
+  function mixCol(hex, t, to) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 'rgb(' + Math.round(r + (to - r) * t) + ',' + Math.round(g + (to - g) * t) + ',' + Math.round(b + (to - b) * t) + ')'; }
+  function drawNote(c, key, fs, col, text) {         // 付せん：うすい色の紙に、ふちは選んだ色、文字は、その色を濃くした色
+    var i, a, tint = mixCol(col, 0.78, 255), ink = mixCol(col, 0.5, 0), ar = [0, 0, 0, 0];       // ar＝文字の場所 [中心x, 中心y, はば, たかさ]
+    c.lineWidth = fs * 0.04; c.fillStyle = tint; c.strokeStyle = col; c.beginPath();
+    if (key === 'note-star') { for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; var rr = (i % 2 ? 0.3 : 0.5) * fs; if (i) c.lineTo(rr * Math.cos(a), rr * Math.sin(a)); else c.moveTo(rr * Math.cos(a), rr * Math.sin(a)); } c.closePath(); c.fill(); c.stroke(); ar = [0, fs * 0.04, fs * 0.4, fs * 0.34]; }
+    else if (key === 'note-heart') { c.moveTo(0, fs * 0.46); c.bezierCurveTo(-fs * 0.66, fs * 0.02, -fs * 0.42, -fs * 0.5, 0, -fs * 0.2); c.bezierCurveTo(fs * 0.42, -fs * 0.5, fs * 0.66, fs * 0.02, 0, fs * 0.46); c.closePath(); c.fill(); c.stroke(); ar = [0, -fs * 0.03, fs * 0.5, fs * 0.3]; }
+    else if (key === 'note-flower') { var pc = function () { c.beginPath(); for (i = 0; i < 5; i++) { a = -Math.PI / 2 + i * Math.PI * 2 / 5; c.moveTo(fs * 0.3 * Math.cos(a) + fs * 0.2, fs * 0.3 * Math.sin(a)); c.arc(fs * 0.3 * Math.cos(a), fs * 0.3 * Math.sin(a), fs * 0.2, 0, Math.PI * 2); } c.moveTo(fs * 0.26, 0); c.arc(0, 0, fs * 0.26, 0, Math.PI * 2); };
+      c.lineWidth = fs * 0.08; pc(); c.stroke(); pc(); c.fill(); ar = [0, 0, fs * 0.44, fs * 0.34]; }       // ふちは、重ねて描いて、外がわだけ見せる
+    else if (key === 'note-square') { var r0 = fs * 0.1; c.moveTo(-fs * 0.46 + r0, -fs * 0.46); c.arcTo(fs * 0.46, -fs * 0.46, fs * 0.46, fs * 0.46, r0); c.arcTo(fs * 0.46, fs * 0.46, -fs * 0.46, fs * 0.46, r0); c.arcTo(-fs * 0.46, fs * 0.46, -fs * 0.46, -fs * 0.46, r0); c.arcTo(-fs * 0.46, -fs * 0.46, fs * 0.46, -fs * 0.46, r0); c.closePath(); c.fill(); c.stroke(); ar = [0, 0, fs * 0.76, fs * 0.76]; }
+    else if (key === 'note-bubble') { var r1 = fs * 0.16, L = -fs * 0.48, R = fs * 0.48, T = -fs * 0.44, B = fs * 0.26; c.moveTo(L + r1, T); c.arcTo(R, T, R, B, r1); c.arcTo(R, B, L, B, r1); c.lineTo(-fs * 0.16, B); c.lineTo(-fs * 0.3, fs * 0.46); c.lineTo(-fs * 0.3 + fs * 0.04, B); c.arcTo(L, B, L, T, r1); c.arcTo(L, T, R, T, r1); c.closePath(); c.fill(); c.stroke(); ar = [0, -fs * 0.09, fs * 0.8, fs * 0.5]; }
+    if (!text) return;
+    var lines = text.split('\n'), mw = 1; textMeasCtx.font = '700 100px ' + TEXT_FONT; lines.forEach(function (l) { mw = Math.max(mw, textMeasCtx.measureText(l).width); });
+    var f = Math.min(ar[2] / mw * 100, ar[3] / (lines.length * 1.25), fs * 0.3), lh = f * 1.25;
+    c.fillStyle = ink; c.font = '700 ' + f + 'px ' + TEXT_FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+    lines.forEach(function (l, k2) { c.fillText(l, ar[0], ar[1] - lines.length * lh / 2 + lh * (k2 + 0.5)); });
+  }
+  function isStamp(st) { return st && st.k === 'x' && typeof st.tx === 'string' && st.tx.indexOf(STAMP_PREFIX) === 0; }
+  function drawStampGlyph(c, key, fs, col, text) {   // 中心が (0,0)、一辺 fs の四角の中に描く
+    var i, a;
+    if (key.indexOf('note-') === 0) { drawNote(c, key, fs, col, text); return; }
+    c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    if (key === 'arrow') { var hh = fs * 0.085; c.moveTo(-fs * 0.46, -hh); c.lineTo(fs * 0.12, -hh); c.lineTo(fs * 0.12, -fs * 0.3); c.lineTo(fs * 0.5, 0); c.lineTo(fs * 0.12, fs * 0.3); c.lineTo(fs * 0.12, hh); c.lineTo(-fs * 0.46, hh); c.closePath(); c.fill(); }
+    else if (key === 'check') { c.lineWidth = fs * 0.15; c.moveTo(-fs * 0.38, fs * 0.04); c.lineTo(-fs * 0.1, fs * 0.31); c.lineTo(fs * 0.4, -fs * 0.3); c.stroke(); }
+    else if (key === 'ring') { c.lineWidth = fs * 0.13; c.arc(0, 0, fs * 0.36, 0, Math.PI * 2); c.stroke(); }
+    else if (key === 'cross') { c.lineWidth = fs * 0.14; c.moveTo(-fs * 0.3, -fs * 0.3); c.lineTo(fs * 0.3, fs * 0.3); c.moveTo(fs * 0.3, -fs * 0.3); c.lineTo(-fs * 0.3, fs * 0.3); c.stroke(); }
+    else if (key === 'tri') { c.lineWidth = fs * 0.13; c.moveTo(0, -fs * 0.37); c.lineTo(fs * 0.4, fs * 0.3); c.lineTo(-fs * 0.4, fs * 0.3); c.closePath(); c.stroke(); }
+    else if (key === 'star') { for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; var rr = (i % 2 ? 0.2 : 0.5) * fs; if (i) c.lineTo(rr * Math.cos(a), rr * Math.sin(a)); else c.moveTo(rr * Math.cos(a), rr * Math.sin(a)); } c.closePath(); c.lineWidth = fs * 0.06; c.fill(); c.stroke(); }
+    else if (key === 'heart') { c.moveTo(0, fs * 0.4); c.bezierCurveTo(-fs * 0.58, fs * 0.0, -fs * 0.34, -fs * 0.46, 0, -fs * 0.17); c.bezierCurveTo(fs * 0.34, -fs * 0.46, fs * 0.58, fs * 0.0, 0, fs * 0.4); c.closePath(); c.fill(); }
+    else if (key === 'flower') { for (i = 0; i < 5; i++) { a = -Math.PI / 2 + i * Math.PI * 2 / 5; c.moveTo(fs * 0.2 * Math.cos(a) + fs * 0.21, fs * 0.2 * Math.sin(a)); c.arc(fs * 0.2 * Math.cos(a), fs * 0.2 * Math.sin(a), fs * 0.21, 0, Math.PI * 2); } c.fill(); }
+  }
   function textLayout(st) {                         // 文字の、行ごとの幅と、全体の大きさ（編み図のpx）。文字の大きさ（st.w）・文字が同じなら、おぼえておく
+    if (isStamp(st)) return { lines: [st.tx], ws: [st.w], W: st.w, H: st.w, lh: st.w };       // スタンプ：一辺 st.w の四角
     var fs = st.w, key = fs.toFixed(2) + '|' + st.tx, v = textCache[key];
     if (v) return v;
     textMeasCtx.font = '700 ' + fs + 'px ' + TEXT_FONT;
@@ -2833,6 +2930,7 @@
   function drawText(c, s) {                         // 文字：中心を、st.p[0] に。ふちどりは、付けない（文字の色だけ）
     var Ly = textLayout(s), fs = s.w;
     c.translate(s.p[0][0], s.p[0][1]); if (s.rot) c.rotate(s.rot);
+    if (isStamp(s)) { drawStampGlyph(c, stampKey(s), fs, s.c, stampText(s)); return; }       // スタンプ
     c.font = '700 ' + fs + 'px ' + TEXT_FONT; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     Ly.lines.forEach(function (ln, i) {
       var x = -Ly.W / 2, y = -Ly.H / 2 + Ly.lh * (i + 0.5);
@@ -2944,6 +3042,16 @@
   function remapCt(list) {                          // 複製・貼り付け：できた部品の ct を、新しい名前に（元の図形と穴が、つながったままにならないように）。同じ名前どうしは、同じ新しい名前に
     var m = {}; list.forEach(function (o) { if (o.ct) { m[o.ct] = m[o.ct] || newCt(); o.ct = m[o.ct]; } });
   }
+  function cutPartners(items) {                     // 切り抜きのある図形を、複製・反転するとき：その図形の穴も、いっしょに連れていく。穴だけを選んだときは、穴だけ（元の図形を、同じようにくり抜く）
+    var cs = {}, has = false; items.forEach(function (o) { if (o.k !== 'z' && o.ct) { cs[o.ct] = 1; has = true; } });
+    if (!has) return items.slice();
+    var all = items.slice(); strokes.forEach(function (o) { if (o.k === 'z' && o.ct && cs[o.ct] && all.indexOf(o) < 0) all.push(o); });
+    return all.sort(function (a, b) { return strokes.indexOf(a) - strokes.indexOf(b); });
+  }
+  function remapCtWhole(list) {                     // 図形ごと複製したときだけ、ct を新しい名前に。穴だけの複製は、元の図形の ct のまま
+    var whole = {}; list.forEach(function (o) { if (o.k !== 'z' && o.ct) whole[o.ct] = 1; });
+    var m = {}; list.forEach(function (o) { if (o.ct && whole[o.ct]) { m[o.ct] = m[o.ct] || newCt(); o.ct = m[o.ct]; } });
+  }
   var scopedTmp = null, scopedTmp2 = null;
   function holesPath(t, holes) {                    // 穴を、まとめて、1つの道にする（かさなった所は、奇数回だけ、穴）
     var hi, k; t.beginPath();
@@ -2982,19 +3090,24 @@
   function renderMarker(dpr, W, H) {
     mctx.clearRect(0, 0, W, H); ictx.clearRect(0, 0, W, H);
     if (!img) return;
-    var vkey = [scale, offsetX, offsetY, W, H].join('|'), key = vkey + '|' + ver;
+    var vkey = [scale, offsetX, offsetY, W, H].join('|'), key = vkey + '|' + ver, approx = false;
     if (key !== cacheKey) {
-      if (cacheKey !== '' && appendHint && ver === appendVer && vkey === cacheViewKey && strokes.length === cacheLen + 1 && strokes[strokes.length - 1] === appendHint) {
-        if (appendHint.k === 'z' && appendHint.ct) drawFillList(cctx, strokes, dpr); else drawStroke(isInk(appendHint) ? ictxC : cctx, appendHint, dpr);       // 1本ふえただけ：その1本だけ、描き足す（手書きで、線が多くても、重くならない）
+      if (cacheKey !== '' && !appendHint && ver === cacheVerN && W === cacheW && H === cacheH && strokes.length === cacheLen) {
+        approx = true; clearTimeout(rebuildT); rebuildT = setTimeout(function () { cacheKey = ''; requestDraw(false); }, 200);       // 拡大・移動の最中は、塗りを描き直さず、前に描いた絵を、のばして見せる（スマホで、重くならないように）。止まって0.2秒たったら、描き直す
+      } else if (cacheKey !== '' && appendHint && ver === appendVer && vkey === cacheViewKey && strokes.length === cacheLen + 1 && strokes[strokes.length - 1] === appendHint) {
+        if (isInk(appendHint)) cacheHasInk = true; if (appendHint.k === 'z' && appendHint.ct) drawFillList(cctx, strokes, dpr); else drawStroke(isInk(appendHint) ? ictxC : cctx, appendHint, dpr);       // 1本ふえただけ：その1本だけ、描き足す（手書きで、線が多くて�
       } else {
-        cctx.clearRect(0, 0, W, H); ictxC.clearRect(0, 0, W, H);
-        for (var i = 0; i < strokes.length; i++) if (isInk(strokes[i])) drawStroke(ictxC, strokes[i], dpr);       // メモペン・文字は、別の層に描く
+        cctx.clearRect(0, 0, W, H); ictxC.clearRect(0, 0, W, H); cacheHasInk = false;
+        for (var i = 0; i < strokes.length; i++) if (isInk(strokes[i])) { cacheHasInk = true; drawStroke(ictxC, strokes[i], dpr); }       // メモペン・文字は、別の層に描く
         drawFillList(cctx, strokes, dpr);
       }
-      cacheKey = key; cacheViewKey = vkey; cacheLen = strokes.length; appendHint = null;
+      if (!approx) { cacheKey = key; cacheViewKey = vkey; cacheLen = strokes.length; appendHint = null; cacheVerN = ver; cacheW = W; cacheH = H; cacheS = scale; cacheOX = offsetX; cacheOY = offsetY; }
     }
+    var as = approx ? scale / cacheS : 1;
+    if (approx) { mctx.save(); mctx.setTransform(as, 0, 0, as, dpr * (offsetX - as * cacheOX), dpr * (offsetY - as * cacheOY)); ictx.setTransform(as, 0, 0, as, dpr * (offsetX - as * cacheOX), dpr * (offsetY - as * cacheOY)); }
     if (cache.width > 0 && cache.height > 0) mctx.drawImage(cache, 0, 0);
-    if (inkCache.width > 0 && inkCache.height > 0) ictx.drawImage(inkCache, 0, 0);
+    if (cacheHasInk && inkCache.width > 0 && inkCache.height > 0) ictx.drawImage(inkCache, 0, 0);       // メモなど、別の層の絵が、ない時は、重ねない（軽くする）
+    if (approx) { mctx.restore(); ictx.setTransform(1, 0, 0, 1, 0, 0); }
     if (cur && !held) { drawStroke(isInk(cur) ? ictx : mctx, penFitCells(cur), dpr); if (cur.mx) cur.mx.forEach(function (pp, i) { var c9 = cloneStroke(cur, pp); myApplyKind(c9, (cur.mxk && cur.mxk[i]) || 'f'); if (cur.mxc && cur.mxc[i]) myApplyCol(c9, cur.mxc[i][0], cur.mxc[i][1]); drawStroke(isInk(c9) ? ictx : mctx, c9, dpr); }); }
     tallyDraw(mctx, dpr);                          // かぞえる
     if (painting && !held && PEN.tool === 'erase' && eraserPos) {          // 消しゴムの目印（丸）
@@ -3781,10 +3894,13 @@
   }
   /* ---------- マイ図形：塗った形を、保存して、図形一覧から、くり返し使う（最大12個。この端末のブラウザに、保存） ---------- */
   var MYKEY = 'yucchi_chartHighlighter_myshapes', MY_MAX = 12, myList = [];
-  (function () { try { var o = JSON.parse(localStorage.getItem(MYKEY) || 'null'); if (o && Array.isArray(o.list)) myList = o.list.filter(function (t) { if (!(t && t.id && t.w > 0 && t.h > 0 && Array.isArray(t.p) && t.p.length >= 2)) return false; if (t.parts && !(Array.isArray(t.parts) && t.parts.length >= 2 && t.parts.every(function (q) { return Array.isArray(q) && q.length >= 2; }) && (!t.kinds || (Array.isArray(t.kinds) && t.kinds.length === t.parts.length)))) { delete t.parts; delete t.kinds; } if (t.k !== 'p') delete t.k; return true; }).slice(0, MY_MAX); } catch (e) { myList = []; } })();
+  (function () { try { var o = JSON.parse(localStorage.getItem(MYKEY) || 'null'); if (o && Array.isArray(o.list)) myList = o.list.filter(function (t) { if (!(t && t.id && t.w > 0 && t.h > 0 && Array.isArray(t.p) && t.p.length >= 2)) return false; if (t.parts && !(Array.isArray(t.parts) && t.parts.length >= 2 && t.parts.every(function (q) { return Array.isArray(q) && q.length >= 2; }) && (!t.kinds || (Array.isArray(t.kinds) && t.kinds.length === t.parts.length)))) { delete t.parts; delete t.kinds; } if (t.k !== 'p') delete t.k; if (t.m !== 'fill' && t.m !== 'hol' && t.m !== 'cut') delete t.m; if (!t.m && !t.parts && t.k !== 'p' && typeof t.c === 'string' && t.c.toUpperCase() === '#FFFFFF' && (t.al === 1 || t.al == null)) t.m = 'cut'; return true; }).slice(0, MY_MAX * 2); } catch (e) { myList = []; } })();
   if ((PEN.tool === 'my' || PEN.last === 'my') && !myGet(PEN.myId)) { if (PEN.tool === 'my') PEN.tool = 'rect'; PEN.last = 'rect'; PEN.myId = ''; }       // 保存した形が、見つからない時は、四角にもどす
   if (PEN.cutShape === 'my' && !myGet(PEN.myId)) PEN.cutShape = 'rect';
   function mySave() { try { localStorage.setItem(MYKEY, JSON.stringify({ v: 1, list: myList })); } catch (e) {} }
+  function myModeNow() { return PEN.tool === 'cut' ? 'cut' : ($('mk-shapeseg').classList.contains('hol') ? 'hol' : 'fill'); }       // いまの塗り方：塗りつぶし／枠線／切り抜き
+  function myVis(t, m) { return !t.m || t.m === m; }       // 保存した時の塗り方と、同じ時だけ、一覧に出す（古い保存は、どこにも出す）
+  function myOfMode(m) { return myList.filter(function (t) { return myVis(t, m); }); }
   function myGet(id) { for (var i = 0; i < myList.length; i++) if (myList[i].id === id) return myList[i]; return null; }
   function myFromBox(st, a, q) {                    // 保存した形を、a と q を向かい合う角とする枠に、入れる（まとまりで保存した形は、st.mx に、残りの塗りも入れる）
     var t = myGet(PEN.myId); if (!t) { st.p = [a.slice(), q.slice(), [a[0], q[1]]]; delete st.mx; delete st.mxk; delete st.mxc; return; }
@@ -3805,32 +3921,35 @@
     if (st.k === 'e') { var eb = strokeBox(st), erx = (eb.maxX - eb.minX) / 2, ery = (eb.maxY - eb.minY) / 2, ecx = (eb.minX + eb.maxX) / 2, ecy = (eb.minY + eb.maxY) / 2, esk = stadCore(erx, ery), ep = [], ej, et, ec, es; for (ej = 0; ej < 72; ej++) { et = 2 * Math.PI * ej / 72; ec = Math.cos(et); es = Math.sin(et); ep.push([ecx + (esk[0] ? (ec >= 0 ? esk[0] : -esk[0]) : 0) + esk[2] * ec, ecy + (esk[1] ? (es >= 0 ? esk[1] : -esk[1]) : 0) + esk[2] * es]); } return ep; }
     return st.p;
   }
-  function myCanSave(st) { return !!st && !st.hol && !st.ring && (((st.k === 'r' || st.k === 'e') && st.p.length >= 2) || (st.k === 'p' && st.p.length >= 2 && !st.ah) || ((st.k === 'g' || (st.k === 'f' && !st.hr)) && st.p.length >= 3)); }       // 塗った形と、なぞった線（フリーハンド）
+  function myCanSave(st) { return !!st && ((st.k === 'z' && !!st.ct && st.p.length >= 3) || ((st.k === 'r' || st.k === 'e') && st.p.length >= 2) || (st.k === 'p' && st.p.length >= 2 && !st.ah) || ((st.k === 'g' || (st.k === 'f' && !st.hr)) && st.p.length >= 3)); }       // 塗った形と、なぞった線（フリーハンド）
   function mySigOf(st) {                            // 置いたマイ図形に、手を入れたか調べる目印（形を、枠の大きさで割った値＋色・濃さ。動かす・大きさを変える・回すだけでは、変わらない）
     var b = strokeBox(st), w = Math.max(b.maxX - b.minX, 1e-6), h = Math.max(b.maxY - b.minY, 1e-6);
     return st.k + '|' + st.c + '|' + st.a + '|' + st.p.map(function (r) { return ((r[0] - b.minX) / w).toFixed(2) + ',' + ((r[1] - b.minY) / h).toFixed(2); }).join(';');
   }
   function myTagPlaced(list, id) { list.forEach(function (st) { st.myid = id; st.mysig = mySigOf(st); }); }       // 置いた直後に、目印をつける（保存はしない）
+  function myCanGroup(st) { return st.k !== 'z' && myCanSave(st); }       // 切り抜きの穴は、まとめては、保存しない
   function mySaveWanted(st) { return myCanSave(st) && !(st.myid && st.mysig === mySigOf(st)); }       // 置いたまま、何も変えていないマイ図形は、「図形を保存」を出さない
   function myKindOf(t, i) { return t.parts ? ((t.kinds && t.kinds[i]) || 'f') : (t.k === 'p' ? 'p' : 'f'); }
   function myApplyCol(st, c, a) { if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) st.c = c; if (typeof a === 'number' && a > 0 && a <= 1) st.a = a; }       // 保存した色・濃さ（古い保存には、ないので、その時は、いまの色）
   function myColOf(t, i) { return t.parts ? [t.cols && t.cols[i], t.als && t.als[i]] : [t.c, t.al]; }
   function myApplyKind(st, k) { if (k === 'p') { st.k = 'p'; delete st.fh; delete st.ucs; } else { st.k = 'f'; st.fh = 1; st.ucs = 1; } }       // 'p'＝なぞった線／'f'＝塗った形
+  function myTag(st) { return st.k === 'z' ? 'cut' : (st.hol || st.ring) ? 'hol' : 'fill'; }       // 保存した時の塗り方
   function myAdd(st) {                              // 選んだ塗りを、マイ図形に、保存
     if (!myCanSave(st)) { showNote('これは、保存できません（塗った形・四角・円と、なぞった線だけ、保存できます）'); return; }
-    if (myList.length >= MY_MAX) { showNote('保存できるのは' + MY_MAX + '個までです。図形一覧で、いらないものを消してね'); return; }
+    if (myOfMode(myTag(st)).length >= MY_MAX) { showNote('保存できるのは' + MY_MAX + '個までです。図形一覧で、いらないものを消してね'); return; }
     var b = strokeBox(st), w = b.maxX - b.minX, h = b.maxY - b.minY; if (w < 2 && h < 2) { showNote('小さすぎて、保存できません'); return; }
     w = Math.max(w, 1); h = Math.max(h, 1);
     var pts = myPolyOf(st).map(function (r) { return [Math.round((r[0] - b.minX) * 10) / 10, Math.round((r[1] - b.minY) * 10) / 10]; });
     if (pts.length > 400) { var step = Math.ceil(pts.length / 400); pts = pts.filter(function (r, i) { return i % step === 0; }); }
-    myList.push({ id: 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, p: pts, k: st.k === 'p' ? 'p' : undefined, c: st.c, al: st.a });
+    myList.push({ id: 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, p: pts, k: st.k === 'p' ? 'p' : undefined, c: st.c, al: st.a, m: myTag(st) });
     mySave(); showNote('マイ図形に保存しました');
   }
   function myAddGroup(items) {                      // 選んだ、複数の塗りを、ひとまとまりのマイ図形に、保存
-    var ok2 = items.filter(myCanSave);
+    var ok2 = items.filter(myCanGroup);
     if (items.length < 2 || ok2.length !== items.length) { showNote('塗った形・四角・円・なぞった線だけを、選んでね（文字・枠線・直線などは、保存できません）'); return; }
     if (items.length > 10) { showNote('まとめて保存できるのは、10個までです'); return; }
-    if (myList.length >= MY_MAX) { showNote('保存できるのは' + MY_MAX + '個までです。図形一覧で、いらないものを消してね'); return; }
+    var gtag = items.every(function (st) { return myTag(st) === 'hol'; }) ? 'hol' : 'fill';       // （穴は、まとめて保存しない）
+    if (myOfMode(gtag).length >= MY_MAX) { showNote('保存できるのは' + MY_MAX + '個までです。図形一覧で、いらないものを消してね'); return; }
     var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, b;
     items.forEach(function (st) { b = strokeBox(st); minX = Math.min(minX, b.minX); minY = Math.min(minY, b.minY); maxX = Math.max(maxX, b.maxX); maxY = Math.max(maxY, b.maxY); });
     var w = maxX - minX, h = maxY - minY; if (w < 2 && h < 2) { showNote('小さすぎて、保存できません'); return; }
@@ -3841,7 +3960,7 @@
       if (pts.length > 250) { var step = Math.ceil(pts.length / 250); pts = pts.filter(function (r, i) { return i % step === 0; }); }
       return pts;
     });
-    myList.push({ id: 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, p: parts[0], parts: parts, kinds: kinds.indexOf('p') >= 0 ? kinds : undefined, cols: items.map(function (st) { return st.c; }), als: items.map(function (st) { return st.a; }) });
+    myList.push({ id: 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10, p: parts[0], parts: parts, kinds: kinds.indexOf('p') >= 0 ? kinds : undefined, cols: items.map(function (st) { return st.c; }), als: items.map(function (st) { return st.a; }), m: gtag });
     mySave(); showNote(items.length + 'つを、ひとまとまりで、マイ図形に保存しました');
   }
   function myDel(id) { myList = myList.filter(function (t) { return t.id !== id; }); mySave(); if (PEN.myId === id) { PEN.myId = ''; if (PEN.tool === 'my') { PEN.tool = 'rect'; PEN.shape = 'rect'; PEN.last = 'rect'; saveSt(); syncUI(); } if (PEN.cutShape === 'my') { PEN.cutShape = 'rect'; saveSt(); } } }
@@ -4826,7 +4945,7 @@
     for (var i = 0; i < els.length; i++) els[i].style.display = 'none';
     var pg = selLayer.querySelector('[data-n="poly"]');                    // 囲んだ形のまま、点線で出す
     pg.classList.add('grp'); pg.style.display = ''; pg.querySelector('polygon').setAttribute('points', B.sp.map(function (v) { return v[0] + ',' + v[1]; }).join(' '));
-    $('sel-flip').hidden = false; if (rlPend && PEN.tool === 'select') rlGo(); $('sel-fill').hidden = true; $('sel-save').hidden = !(grp.items.length >= 2 && grp.items.length <= 10 && grp.items.every(myCanSave) && !grp.items.every(function (q) { return q.myid && q.mysig === mySigOf(q); })); $('sel-edit').hidden = true; $('sel-clear').hidden = true;
+    $('sel-flip').hidden = false; if (rlPend && PEN.tool === 'select') rlGo(); $('sel-fill').hidden = true; $('sel-save').hidden = !(grp.items.length >= 2 && grp.items.length <= 10 && grp.items.every(myCanGroup) && !grp.items.every(function (q) { return q.myid && q.mysig === mySigOf(q); })); $('sel-edit').hidden = true; $('sel-clear').hidden = true;
     var g0 = grp.items[0].gid, isG = !!g0 && grp.items.every(function (o) { return o.gid === g0; }) && membersOf(g0).length === grp.items.length;       // いま選んでいるのが、グループ全体か
     var gb = $('sel-group'); gb.hidden = false; gb.classList.toggle('un', isG); gb.title = gb.ariaLabel = isG ? 'グループ解除' : 'グループ化'; grp.keep = isG;
     var allBk = grpAllBk();
@@ -4865,7 +4984,7 @@
     var st = selStroke, F = frameOf(st), a = toScr(F.minX, F.minY), b = toScr(F.maxX, F.maxY);
     var line = isLineStroke(st), dot = isDotStroke(st), poly = st.k === 'f' && !st.tri && !st.fh, els = selLayer.children;       // 三角形は、円と同じ、外側の四角の点線
     var noFlip = dot || st.k === 'e' || st.k === 'r' || st.k === 'x';                          // 点・円・四角は、反転しても同じ形（複製で足りる）なので、「反転」ボタンを出さない。ななめにした四角（'f'）は、反転で向きが変わるので出す
-    $('sel-flip').hidden = noFlip; $('sel-edit').hidden = st.k !== 'x';                       // 文字を選んだ時だけ、「編集」
+    $('sel-flip').hidden = noFlip; $('sel-edit').hidden = st.k !== 'x' || (isStamp(st) && !isNote(st));                       // 文字を選んだ時だけ、「編集」
     if (rlPend && PEN.tool === 'select' && !line && !dot && st.k !== 'x' && st.k !== 'z') rlGo();       // 定規モードの「図形から作る…」を選んでから、塗った形を選んだ時だけ、定規にする（選択のボタンは、なし）
     $('sel-fill').hidden = true;                                  // 輪っかになっている線を選んだ時だけ、「中を塗る」
     $('sel-save').hidden = !mySaveWanted(st);                        // 塗った形を選んだ時だけ、「図形を保存」（マイ図形に）
@@ -4927,7 +5046,7 @@
   function hitSel(px, py) {                        // 選んでいるくり抜き図形の「穴の中」に、別の図形があれば、そちらを選べるよう、穴の中は、つかまない
     var r0 = hitSel0(px, py);
     if (r0 && r0.type === 'move' && PEN.tool === 'cut' && !(selStroke && selStroke.k === 'z')) return null;       // 切り抜き：選んでいる図形の上でも、動かさず、なぞれる（ただし、できた穴の上からは、そのまま動かせる。穴の外から始めれば、次の切り抜き）
-    if (r0 && r0.type === 'move' && selStroke && holOf(selStroke)) {
+    if (r0 && r0.type === 'move' && selStroke && (holOf(selStroke) || (selStroke.ct && selStroke.k !== 'z'))) {       // 切り抜きした図形（穴は別の部品）も同じ：穴の中をタップしたら、穴のほうを選べるように
       var hx = (px - offsetX) / scale, hy = (py - offsetY) / scale, ht = 14 / scale;
       if (!hit(selStroke, hx, hy, 6 / scale)) { if (PEN.tool !== 'select') return null; for (var hi = strokes.length - 1; hi >= 0; hi--) { var ho = strokes[hi]; if (ho !== selStroke && hit(ho, hx, hy, ht)) return null; } }
     }
@@ -5172,8 +5291,80 @@
     ra = lineRay(W, gw, gh, capL, cx, cy, a); rb = lineRay(W, gw, gh, capL, cx, cy, a + Math.PI);
     return { cx: cx, cy: cy, a: a, ra: ra, rb: rb, total: ra + rb };
   }
-  function axisMark(W, gw, gh, NW, NH, seed, nearR0) {  // 狭く：タップした「長い線1本」と、それにくっついた、よこ棒だけの目印（V字の、もう片方は入れない）。長い線が、なければ null
+  function holeMap(W, gw, gh, th) {       // 鎖編みの輪っかの中のような、小さな、とじた白い穴に、しるしをつける
+    var n = gw * gh, seen = new Uint8Array(n), hole = new Uint8Array(n), lim = Math.round(60 * th * th), i, j, st, comp, touch, c, cx, cy;
+    for (i = 0; i < n; i++) {
+      if (W[i] || seen[i]) continue;
+      st = [i]; comp = []; touch = false; seen[i] = 1;
+      while (st.length) {
+        c = st.pop(); comp.push(c); cx = c % gw; cy = (c - cx) / gw;
+        if (cx === 0 || cy === 0 || cx === gw - 1 || cy === gh - 1) touch = true;
+        if (cx > 0 && !W[c - 1] && !seen[c - 1]) { seen[c - 1] = 1; st.push(c - 1); }
+        if (cx < gw - 1 && !W[c + 1] && !seen[c + 1]) { seen[c + 1] = 1; st.push(c + 1); }
+        if (cy > 0 && !W[c - gw] && !seen[c - gw]) { seen[c - gw] = 1; st.push(c - gw); }
+        if (cy < gh - 1 && !W[c + gw] && !seen[c + gw]) { seen[c + gw] = 1; st.push(c + gw); }
+      }
+      if (!touch && comp.length <= lim) for (j = 0; j < comp.length; j++) hole[comp[j]] = 1;
+    }
+    return hole;
+  }
+  function discMark(src, gw, gh, r, only) {       // しるしのついた所の、まわり（半径r）に、しるしをひろげる。onlyがあれば、その線の上だけ
+    var n = gw * gh, out = new Uint8Array(n), i, x, y, dx, dy, nx, ny, k;
+    for (i = 0; i < n; i++) {
+      if (!src[i]) continue;
+      x = i % gw; y = (i - x) / gw;
+      for (dy = -r; dy <= r; dy++) for (dx = -r; dx <= r; dx++) { nx = x + dx; ny = y + dy; if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && dx * dx + dy * dy <= r * r) { k = ny * gw + nx; if (!only || only[k]) out[k] = 1; } }
+    }
+    return out;
+  }
+  function loopMask(W, gw, gh, th) { return discMark(holeMap(W, gw, gh, th), gw, gh, Math.max(2, Math.round(th * 1.5 + 1)), null); }
+  function loopTap(W, gw, gh, th, seed) {       // 鎖編みの輪っかの、ふちをタップしたら、その輪っか1つだけを、塗る
+    if (!th) return null;
+    var hole = holeMap(W, gw, gh, th), R = Math.ceil(th * 1.8 + 2), sx = seed % gw, sy = (seed - sx) / gw, dx, dy, nx, ny, best = -1, bd = 1e9, d, k;
+    for (dy = -R; dy <= R; dy++) for (dx = -R; dx <= R; dx++) { nx = sx + dx; ny = sy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue; k = ny * gw + nx; d = dx * dx + dy * dy; if (hole[k] && d <= R * R && d < bd) { bd = d; best = k; } }
+    if (best < 0) return null;
+    var comp = new Uint8Array(gw * gh), st = [best], c, cx, cy;
+    comp[best] = 1;
+    while (st.length) {
+      c = st.pop(); cx = c % gw; cy = (c - cx) / gw;
+      if (cx > 0 && hole[c - 1] && !comp[c - 1]) { comp[c - 1] = 1; st.push(c - 1); }
+      if (cx < gw - 1 && hole[c + 1] && !comp[c + 1]) { comp[c + 1] = 1; st.push(c + 1); }
+      if (cy > 0 && hole[c - gw] && !comp[c - gw]) { comp[c - gw] = 1; st.push(c - gw); }
+      if (cy < gh - 1 && hole[c + gw] && !comp[c + gw]) { comp[c + gw] = 1; st.push(c + gw); }
+    }
+    var m = discMark(comp, gw, gh, Math.ceil(th * 1.15 + 1), W);
+    m[seed] = 1;
+    return m;
+  }
+  function loopFill(W, gw, gh, th, sx, sy, x0, y0) {       // 鎖編みの輪っかの、ふちをタップしたら、その輪っかの「中」だけを塗る
+    var hole = holeMap(W, gw, gh, th), R = Math.ceil(th * 1.8 + 2), dx, dy, nx, ny, best = -1, bd = 1e9, d, k;
+    for (dy = -R; dy <= R; dy++) for (dx = -R; dx <= R; dx++) { nx = sx + dx; ny = sy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue; k = ny * gw + nx; d = dx * dx + dy * dy; if (hole[k] && d <= R * R && d < bd) { bd = d; best = k; } }
+    if (best < 0) return false;
+    var comp = new Uint8Array(gw * gh), st = [best], c, cx, cy, sumX = 0, sumY = 0, cnt = 0;
+    comp[best] = 1;
+    while (st.length) {
+      c = st.pop(); cx = c % gw; cy = (c - cx) / gw; sumX += cx; sumY += cy; cnt++;
+      if (cx > 0 && hole[c - 1] && !comp[c - 1]) { comp[c - 1] = 1; st.push(c - 1); }
+      if (cx < gw - 1 && hole[c + 1] && !comp[c + 1]) { comp[c + 1] = 1; st.push(c + 1); }
+      if (cy > 0 && hole[c - gw] && !comp[c - gw]) { comp[c - gw] = 1; st.push(c - gw); }
+      if (cy < gh - 1 && hole[c + gw] && !comp[c + gw]) { comp[c + gw] = 1; st.push(c + gw); }
+    }
+    if (cnt < 3) return false;
+    var mx = sumX / cnt, my = sumY / cnt, poly = [], NRAY = 36, a, t, rx, ry, ca, sa, last;
+    for (a = 0; a < NRAY; a++) {
+      ca = Math.cos(a * 2 * Math.PI / NRAY); sa = Math.sin(a * 2 * Math.PI / NRAY); last = 0;
+      for (t = 0; t < 400; t += 0.5) { rx = Math.round(mx + ca * t); ry = Math.round(my + sa * t); if (rx < 0 || ry < 0 || rx >= gw || ry >= gh || !comp[ry * gw + rx]) break; last = t; }
+      poly.push([x0 + mx + ca * (last + 0.7) + 0.5, y0 + my + sa * (last + 0.7) + 0.5]);
+    }
+    if (selStroke || grp) clearSel();
+    var before = strokes.slice(); strokes.push({ k: 'g', c: PEN.color, a: PEN.alpha, w: 1 / Math.max(scale, 0.5), p: poly, bk: 1 });
+    commit(before); requestDraw(false);
+    return true;
+  }
+  var bkTh = 0;       // 「記号を塗る」：いまの編み図の、線の太さ（小さい編み図で、長編みの長さを見分けるため）
+  function axisMark(W, gw, gh, NW, NH, seed, nearR0, thLine) {  // 狭く：タップした「長い線1本」と、それにくっついた、よこ棒だけの目印（V字の、もう片方は入れない）。長い線が、なければ null
     var capL = Math.max(nearR0 * 3, Math.round(0.3 * Math.max(NW, NH))), thr = Math.max(30, Math.round(0.05 * Math.max(NW, NH)));
+    if (thLine) thr = Math.max(14, Math.min(thr, Math.round(7 * thLine)));       // 小さい編み図は、長編みも短い：線の太さに合わせて、「長い線」とみなす長さを、短くする
     var sx = seed % gw, sy = (seed - sx) / gw, ax = axisAt(W, gw, gh, capL, sx, sy), n = gw * gh, i, k, t, dd, s, sg;
     if (!ax || ax.total < thr) {                         // 十字・よこ棒をタップしたとき：近くにある、いちばん長い線を、軸にする
       var cand = [], seen = new Uint8Array(n), sk = [seed], q, qx, qy, dx, dy, nx, ny, r2 = nearR0 * nearR0, res = [], bt = 0, bestAx = null, bd = 1e9, d;
@@ -5188,15 +5379,56 @@
       ax = bestAx;
       if (!ax || ax.total < thr) return null;
     }
-    var mark = new Uint8Array(n), ux = Math.cos(ax.a), uy = Math.sin(ax.a), vx = -uy, vy = ux, px, py, pcap = Math.round(0.28 * ax.total), gp, last, ox2, oy2, ex, ey;
+    (function trimAxis() {       // 軸が、鎖編みのくさりなど「よこに長い線」を、こえて、となりの記号まで、のびていたら、タップした線をはさむ、いちばん近い「よこ棒」で、軸を止める（鎖編みの輪や、となりの長編みまで、巻きこまないように）
+      var ux0 = Math.cos(ax.a), uy0 = Math.sin(ax.a), vx0 = -uy0, vy0 = ux0, tA0 = -ax.rb - 2, tB0 = ax.ra + 2, wd0 = [], srt = [], tt0, sg0, s0, xq0, yq0, wv0, cx0, cy0;
+      for (tt0 = tA0; tt0 <= tB0; tt0++) {
+        cx0 = ax.cx + ux0 * tt0; cy0 = ax.cy + uy0 * tt0; wv0 = 1;
+        for (sg0 = -1; sg0 <= 1; sg0 += 2) for (s0 = 1; s0 <= 20; s0++) { xq0 = Math.round(cx0 + vx0 * s0 * sg0); yq0 = Math.round(cy0 + vy0 * s0 * sg0); if (xq0 >= 0 && yq0 >= 0 && xq0 < gw && yq0 < gh && W[yq0 * gw + xq0]) wv0++; else break; }
+        wd0.push(wv0); srt.push(wv0);
+      }
+      srt.sort(function (p1, p2) { return p1 - p2; });
+      var w00 = srt[Math.floor(srt.length * 0.4)] || 4, hi0 = w00 * 2.2 + 2, shortMax = w00 * 1.6 + 3, runs = [], r0 = null, k0;
+      for (k0 = 0; k0 <= wd0.length; k0++) {
+        var h0 = k0 < wd0.length && wd0[k0] > hi0;
+        if (h0 && r0 === null) r0 = k0;
+        if (!h0 && r0 !== null) { if (k0 - r0 <= shortMax) runs.push([r0 + tA0, k0 - 1 + tA0]); r0 = null; }       // 短い高い所＝よこ棒（長くつづく所は、松編みの「要」なので、ここでは触らない）
+      }
+      var ts0 = Math.round((sx - ax.cx) * ux0 + (sy - ax.cy) * uy0), tmin0 = null, tmax0 = null, q0;
+      for (q0 = 0; q0 < runs.length; q0++) {
+        if (runs[q0][1] < ts0) tmin0 = runs[q0][0];       // 手前がわで、いちばん近い、よこ棒のはじまり
+        else if (runs[q0][0] > ts0 && tmax0 === null) tmax0 = runs[q0][1];       // むこうがわで、いちばん近い、よこ棒の、おわり
+      }
+      if (tmin0 === null && tmax0 === null) return;
+      var lo0 = tmin0 === null ? -ax.rb : Math.max(tmin0, -ax.rb), hi1 = tmax0 === null ? ax.ra : Math.min(tmax0, ax.ra), tc0 = Math.round((lo0 + hi1) / 2);       // 軸の、新しい、はしからはしまで（中心からの位置）。中心を、その、まん中にずらす
+      if (hi1 - lo0 < 4) return;
+      ax.cx = ax.cx + ux0 * tc0; ax.cy = ax.cy + uy0 * tc0; ax.ra = hi1 - tc0; ax.rb = tc0 - lo0; ax.total = ax.ra + ax.rb;
+    })();
+    var mark = new Uint8Array(n), ux = Math.cos(ax.a), uy = Math.sin(ax.a), vx = -uy, vy = ux, px, py, pcap = Math.round(0.18 * ax.total), gp, last, ox2, oy2, ex, ey;
+    var lpm = thLine ? loopMask(W, gw, gh, thLine) : null;
     var put = function (x, y) { var xx, yy; for (yy = -1; yy <= 1; yy++) for (xx = -1; xx <= 1; xx++) { var X = x + xx, Y = y + yy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && W[Y * gw + X]) mark[Y * gw + X] = 1; } };
-    for (t = -ax.rb - 2; t <= ax.ra + 2; t++) for (dd = -4; dd <= 4; dd++) { px = Math.round(ax.cx + ux * t + vx * dd); py = Math.round(ax.cy + uy * t + vy * dd); if (px >= 0 && py >= 0 && px < gw && py < gh && W[py * gw + px]) mark[py * gw + px] = 1; }
+    // 松編みのように、何本もの線が、1点（要）に集まる所：となりの線が、くっついて太くなる。そこは、軸のまん中の細い帯だけにして、となりの線を、巻きこまない（L字になるのをふせぐ）
+    var tA = -ax.rb - 2, tB = ax.ra + 2, wdA = [], ws2 = [], jn = {}, tt, cxp, cyp, wv, sg2, s3, xq, yq;
+    for (tt = tA; tt <= tB; tt++) {
+      cxp = ax.cx + ux * tt; cyp = ax.cy + uy * tt; wv = 1;
+      for (sg2 = -1; sg2 <= 1; sg2 += 2) for (s3 = 1; s3 <= 20; s3++) { xq = Math.round(cxp + vx * s3 * sg2); yq = Math.round(cyp + vy * s3 * sg2); if (xq >= 0 && yq >= 0 && xq < gw && yq < gh && W[yq * gw + xq]) wv++; else break; }
+      wdA[tt - tA] = wv; ws2.push(wv);
+    }
+    ws2.sort(function (a1, b1) { return a1 - b1; });
+    var w0 = ws2[Math.floor(ws2.length * 0.4)] || 6, hiW = w0 * 1.6 + 3, run0 = null;       // w0＝ふつうの線の太さ
+    for (tt = tA; tt <= tB + 1; tt++) {
+      var isHi = tt <= tB && wdA[tt - tA] > hiW;
+      if (isHi && run0 === null) run0 = tt;
+      if (!isHi && run0 !== null) { if (tt - run0 > w0 * 1.6 + 3) for (var jj = run0; jj < tt; jj++) jn[jj] = 1; run0 = null; }       // 高い所が、長くつづく＝要（短い＝よこ棒）
+    }
+    for (t = tA; t <= tB; t++) for (dd = jn[t] ? -1 : -4; dd <= (jn[t] ? 1 : 4); dd++) { px = Math.round(ax.cx + ux * t + vx * dd); py = Math.round(ax.cy + uy * t + vy * dd); if (px >= 0 && py >= 0 && px < gw && py < gh && W[py * gw + px]) mark[py * gw + px] = 1; }
     for (t = -ax.rb; t <= ax.ra + 3; t += 2) {            // 軸に、まっすぐ交わる線（よこ棒・しるし）をひろう
+      if (jn[t]) continue;
       ox2 = ax.cx + ux * t; oy2 = ax.cy + uy * t;
       for (sg = -1; sg <= 1; sg += 2) {
         gp = 0; last = 0;
         for (s = 3; s <= pcap; s++) {
           ex = Math.round(ox2 + vx * s * sg); ey = Math.round(oy2 + vy * s * sg);
+          if (lpm && ex >= 0 && ey >= 0 && ex < gw && ey < gh && lpm[ey * gw + ex]) break;       // 鎖編みの輪っかに入ったら、そこで、よこ棒をおしまいにする
           if (ex >= 0 && ey >= 0 && ex < gw && ey < gh && (W[ey * gw + ex] || (ex + 1 < gw && W[ey * gw + ex + 1]) || (ey + 1 < gh && W[(ey + 1) * gw + ex]))) { gp = 0; last = s; put(ex, ey); } else if (++gp > 2) break;
         }
       }
@@ -5209,7 +5441,7 @@
     for (dy = -4; dy <= 4; dy++) for (dx = -4; dx <= 4; dx++) { nx = sx + dx; ny = sy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || !W[ny * gw + nx]) continue; if (dx * dx + dy * dy < bestD) { bestD = dx * dx + dy * dy; seed = ny * gw + nx; } }
     if (seed < 0) { showNote('線が見つかりません。線の、すぐ上をタップしてね'); return; }
     var nearR = PEN.bkR === 1 ? Math.max(26, Math.round(0.035 * Math.max(NW, NH))) : PEN.bkR === 2 ? Math.max(60, Math.round(0.08 * Math.max(NW, NH))) : 0, trunc = false;       // 近く／広め：タップした所から、この距離までの線だけ塗る
-    var axMark = PEN.bkR === 1 ? axisMark(W, gw, gh, NW, NH, seed, nearR) : null;       // 狭く：長い線が見つかれば、その1本だけ
+    var axMark = PEN.bkR === 1 ? axisMark(W, gw, gh, NW, NH, seed, nearR, bkTh) : null;       // 狭く：長い線が見つかれば、その1本だけ       // 狭く：長い線が見つかれば、その1本だけ
     if (nearR && !axMark) {                            // 長編みなど、長い線の記号は、最低でも1つ、ぜんぶ塗る：タップした所の近くから、まっすぐな線が、どこまで続くかを調べて、その分は、はんいに入れる
       var capL = Math.max(nearR * 3, Math.round(0.3 * Math.max(NW, NH))), rayLen = function (ox, oy, a) {
         var l = 0, g = 0, ux = Math.cos(a), uy = Math.sin(a), t, px, py, ok, ddx, ddy;
@@ -5250,7 +5482,8 @@
       for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { nx = qx + dx; ny = qy + dy; if ((dx || dy) && nx >= 0 && ny >= 0 && nx < gw && ny < gh) { i = ny * gw + nx; if (W[i] && !L[i]) { if (axMark ? !axMark[i] : (nearR && (nx - sx) * (nx - sx) + (ny - sy) * (ny - sy) > nr2)) { trunc = true; continue; } L[i] = 1; stack.push(i); } } }
     }
     if (bad) { showNote('ほかの線と、つながりすぎていて、分けられません'); return; }
-    (function cutLoops() {       // 鎖編みなど、輪っか（閉じた丸）の形が、つながっていたら、輪っかは切りはなして、塗らない（タップしたのが、その輪っかのときは、そのまま塗る）。輪っかが、塗る範囲から、はみ出していても、見つける
+    (function cutLoops() {
+      if (axMark) return;       // 「狭く」で、長い線1本に絞れている時は、輪っかの切りはなしは、いらない（線のあいだの、小さな白いすき間を、輪っかと見まちがえて、まわりの線まで、塗ってしまうのを防ぐ）       // 鎖編みなど、輪っか（閉じた丸）の形が、つながっていたら、輪っかは切りはなして、塗らない（タップしたのが、その輪っかのときは、そのまま塗る）。輪っかが、塗る範囲から、はみ出していても、見つける
       var m = 100, wx0 = Math.max(0, minX - m), wy0 = Math.max(0, minY - m), wx1 = Math.min(gw - 1, maxX + m), wy1 = Math.min(gh - 1, maxY + m);
       var keep = null, gw2 = wx1 - wx0 + 3, gh2 = wy1 - wy0 + 3, k, kx, ky, ci, cs, cq2, cqx, cqy, nb, hn = 0, edge2 = 0, cnt2 = 0, th2, hh, dd2, H, gx, gy;
       if (gw2 * gh2 > 1500000) return;
@@ -5335,6 +5568,12 @@
     } catch (e) { res = false; }
     img.__yGrid = res; return res;
   }
+  function isCellChart() {                          // マス目の編み図か（色つき・記号入り、どちらも）：マス目の線が、縦横とも5本以上、規則正しく見つかった図。「記号を塗る」は、マス目の編み図には、対応しない（2026.12.11）。1度しらべたら、おぼえておく
+    if (!img) return false; if (img.__yCell !== undefined) return img.__yCell;
+    var res = false;
+    try { if (isGridChart()) res = true; else { var g = detectGrid(); res = !!(g && g.i1 - g.i0 >= 5 && g.j1 - g.j0 >= 5); } } catch (e) { res = false; }
+    img.__yCell = res; return res;
+  }
   function lineThick(W, gw, gh, cx, cy) {       // タップした近くの、線の太さ：線の、まん中あたりの、太さの、まん中の値（線が、かたまりになっていても、ふくらまない）
     var R = 80, xa = Math.max(0, cx - R), xb = Math.min(gw - 1, cx + R), ya = Math.max(0, cy - R), yb = Math.min(gh - 1, cy + R), ww = xb - xa + 1, hh = yb - ya + 1, x, y, i, M = new Uint8Array(ww * hh), D, vals = [], c = 0;
     for (y = 0; y < hh; y++) for (x = 0; x < ww; x++) { if (W[(ya + y) * gw + xa + x]) c++; else M[y * ww + x] = 1; }
@@ -5415,6 +5654,7 @@
   }
   function bucketFill(ix, iy, drag) {                // drag：なぞって塗っている間の情報（案内は出さない・線の上は塗らない・記録は、最後にまとめて1回）
     if (!img) return;
+    if (isCellChart()) { if (!drag) showNote('マス目の編み図では「記号を塗る」は使えません。マス目に合わせて塗る場合は直線・四角がおすすめです'); return; }       // 色つきのマスの編み図：記号がなく、うまく塗れないので、使えなくした（2026.12.11）
     var say = function (m) { if (drag) return; showNote((gridOn && grid && m !== 'この画像では、使えません' && gridInside([ix, iy])) ? 'マス目は、直線・四角で塗れます' : m); };       // マス目モードの、マスの中で塗れなかった時は、直線・四角へ案内
     var NW = img.naturalWidth, NH = img.naturalHeight; if (ix < 0 || iy < 0 || ix >= NW || iy >= NH) return;
     var ch0 = drag && drag.cache, x0, y0, x1, y1, gw, gh, W, W2, n, i, x, y;
@@ -5430,6 +5670,12 @@
       for (y = 0; y < gh; y++) for (x = 0; x < gw; x++) { i = y * gw + x; if (W[i] || (x > 0 && W[i - 1]) || (x < gw - 1 && W[i + 1]) || (y > 0 && W[i - gw]) || (y < gh - 1 && W[i + gw])) W2[i] = 1; }       // 線を1ドットふくらませて、小さなすき間は、閉じたことにする
       if (drag) drag.cache = { x0: x0, y0: y0, x1: x1, y1: y1, gw: gw, gh: gh, W: W, W2: W2 };
     }
+    var thG = 0;       // なぞって塗る時：線の太さから、「記号ひとつぶん」の広さを決める（指が線からそれても、線と線のあいだの広い所を、塗らないように）
+    if (drag || PEN.bkR === 1) {
+      thG = (drag && drag.cache && drag.cache.th) || 0;
+      if (!thG) { var cn0 = 0, ed0 = 0; for (i = 0; i < n; i++) if (W[i]) { cn0++; if (W[i - 1] === 0 || W[i + 1] === 0 || W[i - gw] === 0 || W[i + gw] === 0) ed0++; } thG = Math.max(1.5, 2 * cn0 / Math.max(1, ed0)); if (drag && drag.cache) drag.cache.th = thG; }
+    }
+    bkTh = thG;
     var sx = Math.floor(ix) - x0, sy = Math.floor(iy) - y0;
     if (W2[sy * gw + sx]) {
       var gridHit = false;
@@ -5438,9 +5684,10 @@
         for (guy = Math.max(0, sy - gr); guy <= Math.min(gh - 1, sy + gr); guy++) for (gux = Math.max(0, sx - gr); gux <= Math.min(gw - 1, sx + gr); gux++) if (!W2[guy * gw + gux]) { gdd = (gux - sx) * (gux - sx) + (guy - sy) * (guy - sy); if (gdd < gbd) { gbd = gdd; gbx = gux; gby = guy; } }
         if (gbx >= 0) { sx = gbx; sy = gby; gridHit = true; }
       }
+      if (!gridHit && !drag && PEN.bkR === 1 && thG && loopFill(W, gw, gh, thG, sx, sy, x0, y0)) return;       // 鎖編みの輪っか：中だけ塗る
       if (!gridHit) { if (!drag) bucketLine(W, gw, gh, sx, sy, x0, y0, NW, NH); return; }       // 線の上：その記号の線に沿って、塗る（長編み・細編みなど、中のない記号）
     }       // 線の上：その記号の線に沿って、塗る（長編み・細編みなど、中のない記号）
-    var R = new Uint8Array(n), stack = [sy * gw + sx], cnt = 0, q, qx, qy, leak = false, LIMIT = Math.min(Math.floor(NW * NH * 0.35), 1500000);
+    var R = new Uint8Array(n), stack = [sy * gw + sx], cnt = 0, q, qx, qy, leak = false, LIMIT = Math.min(Math.floor(NW * NH * 0.35), 1500000); if (thG) LIMIT = Math.min(LIMIT, Math.round(60 * thG * thG));
     R[sy * gw + sx] = 1;
     while (stack.length) {
       q = stack.pop(); qx = q % gw; qy = (q - qx) / gw; cnt++;
@@ -5451,6 +5698,7 @@
       if (!W2[q - gw] && !R[q - gw]) { R[q - gw] = 1; stack.push(q - gw); }
       if (!W2[q + gw] && !R[q + gw]) { R[q + gw] = 1; stack.push(q + gw); }
     }
+    if (drag && leak) return;       // なぞっている時：記号ひとつぶんより広い所（線のあいだ・開いた所）は、塗らない
     var snapLine = function (rpx) {                 // タップした所から近い線をさがして、その線に沿って塗る（ペンシルで、少しずれても塗れるように）
       if (drag) return false; var rr = Math.max(3, Math.min(60, Math.round(rpx / Math.max(scale, 0.05)))), bx = -1, by = -1, bd = 1e9, ux, uy, dd;
       for (uy = Math.max(0, sy - rr); uy <= Math.min(gh - 1, sy + rr); uy++) for (ux = Math.max(0, sx - rr); ux <= Math.min(gw - 1, sx + rr); ux++) if (W[uy * gw + ux]) { dd = (ux - sx) * (ux - sx) + (uy - sy) * (uy - sy); if (dd < bd) { bd = dd; bx = ux; by = uy; } }
@@ -5458,6 +5706,7 @@
     };
     var growR = 0;
     if (leak && snapLine((lastPt && (lastPt.pointerType === 'pen' || lastPt.pointerType === 'touch')) ? 22 : 14)) return;       // 2026.12.08 ペンシル・指は、線から22pxまでの近くの線を塗る（マウスは14px）       // 囲みの外で、線のすぐ近く：その線を塗る
+    if (leak && PEN.bkR === 1 && thG) { say('線のすぐ上を、タップしてね'); return; }       // 「狭く」：線の近くに線がなければ、線と線のあいだの広い所は、塗らない
     if (leak) {                                     // 囲みが、開いている：タップした所から、ぐるっと見わたして、線に当たった点を結んだ形を塗る（すき間は、まっすぐな線で、ふさぐ）
       var NR = 360, hitsX = [], hitsY = [], hitFlag = [], nHit = 0, RMAX = Math.min(800, Math.floor(0.3 * Math.min(NW, NH))), ai, tt2, rx, ry, runMiss = 0, maxRun = 0, firstMiss = 0, ccx, ccy;
       for (ai = 0; ai < NR; ai++) {
@@ -5538,17 +5787,19 @@
   var textEdit = null;                              // 文字の入力の画面：{ st: 直す文字（新しく置く時は null）, pt: 置く位置（編み図のpx） }
   function openTextDialog(st, scr) {
     textEdit = { st: st, pt: (!st && scr) ? [(scr[0] - offsetX) / scale, (scr[1] - offsetY) / scale] : null };
-    $('td-input').value = st ? st.tx : ''; $('td-ok').textContent = st ? '直す' : '置く'; $('td-title').textContent = st ? '文字を直す' : '文字を置く';
+    var nt = st && isNote(st); $('td-input').value = st ? (nt ? stampText(st) : st.tx) : ''; $('td-ok').textContent = st ? (nt ? 'きめる' : '直す') : '置く'; $('td-title').textContent = nt ? '付せんに書く' : st ? '文字を直す' : '文字を置く';
     $('text-dlg').hidden = false; setTimeout(function () { try { $('td-input').focus(); } catch (e) {} }, 60);
   }
   function closeTextDialog() { $('text-dlg').hidden = true; textEdit = null; requestDraw(false); }
   function commitText() {
     if (!textEdit) return;
     var t = $('td-input').value.replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '').slice(0, 200);
-    if (!t) { closeTextDialog(); return; }                                           // 空っぽ：何もしない
+    var noteEdit = textEdit.st && isNote(textEdit.st);
+    if (!t && !noteEdit) { closeTextDialog(); return; }                                           // 空っぽ：何もしない（付せんは、空でもよい）
     var before = strokes.slice();
     if (textEdit.st) {
       var idx = strokes.indexOf(textEdit.st);
+      if (noteEdit) t = STAMP_PREFIX + stampKey(textEdit.st) + (t ? '\n' + t : '');       // 付せん：名前は、そのまま。文字だけ、入れかえる
       if (idx >= 0 && textEdit.st.tx !== t) { var ns = cloneStroke(textEdit.st); ns.tx = t; strokes[idx] = ns; selStroke = ns; selEngaged = true; commit(before); }
     } else if (textEdit.pt) {
       var st = { k: 'x', c: PEN.memoColor, a: 1, w: MEMO_FS_PX[PEN.memoW] / scale, p: [textEdit.pt], tx: t, rot: 0, ink: true };
@@ -6138,21 +6389,23 @@
   function dupSel(dir) {                            // 複製を、元の線の枠の、すぐ左・右・上・下（'l' 'r' 't' 'b'）に、ぴったり並べて置く（マス目の時は、となりのマス。半円の左右は、足が重なる位置）
     if ((!selStroke && !grp) || !img) return;
     var items = grp ? grp.items : [selStroke], F = grp ? groupFrame() : frameOf(selStroke), horiz = dir === 'l' || dir === 'r', sgn = (dir === 'l' || dir === 't') ? -1 : 1, dx = 0, dy = 0;
+    var allD = cutPartners(items), ctWhole = allD.length > items.length;       // 切り抜きの穴を選んだとき：穴の持ち主の図形ぜんぶの枠で、並べる（穴だけの枠だと、重なる）
+    if (ctWhole) { F = { minX: 1e9, minY: 1e9, maxX: -1e9, maxY: -1e9 }; allD.forEach(function (o) { var f = frameOf(o); F.minX = Math.min(F.minX, f.minX); F.minY = Math.min(F.minY, f.minY); F.maxX = Math.max(F.maxX, f.maxX); F.maxY = Math.max(F.maxY, f.maxY); }); }
     var gridDup = !!(grid && grid.px && grid.py) && !items.some(function (o) { return o.k === 'e'; }) && ((gridOn) || items.every(function (o) { return o.k === 'l'; }));       // 直線は、マス目が「切」でも、「入」と同じ並べ方（その編み図に、マス目の大きさの記録があれば）       // 円は、マス目に合わせて描かないので、マスの数では並べず、円そのものの幅で、すきまなく並べる
-    if (gridDup) { var cc = cellsOf(items); if (horiz) dx = sgn * (gX(cc.i1 + 1) - gX(cc.i0)); else dy = sgn * (gY(cc.j1 + 1) - gY(cc.j0)); }
+    if (gridDup) { var cc = cellsOf(allD); if (horiz) dx = sgn * (gX(cc.i1 + 1) - gX(cc.i0)); else dy = sgn * (gY(cc.j1 + 1) - gY(cc.j0)); }
     else {
-      var av = (!grp && horiz && !(gridOn && grid)) ? arcDupVec(selStroke, sgn) : null;
+      var av = (!grp && !ctWhole && horiz && !(gridOn && grid)) ? arcDupVec(selStroke, sgn) : null;
       if (av) { dx = av[0]; dy = av[1]; }
-      else { var FD = grp ? F : dupFrame(selStroke); if (horiz) dx = sgn * (FD.maxX - FD.minX); else dy = sgn * (FD.maxY - FD.minY); }
+      else { var FD = (grp || ctWhole) ? F : dupFrame(selStroke); if (horiz) dx = sgn * (FD.maxX - FD.minX); else dy = sgn * (FD.maxY - FD.minY); }
     }
     if (F.minX + dx < 0 || F.maxX + dx > img.naturalWidth || F.minY + dy < 0 || F.maxY + dy > img.naturalHeight) { showNote('編み図の外になるので、置けません'); return; }
     var viaGs = gridDup && !!grid.fld, mvS = function (q) { if (viaGs) { var u = gTo(q); return gFrom([u[0] + dx, u[1] + dy]); } return [q[0] + dx, q[1] + dy]; };       // 傾き・曲がりのあるマス目は、マスの並びに沿って、ずらす
-    var before = strokes.slice(), gm = {}, cps = items.map(function (o) {
+    var before = strokes.slice(), gm = {}, cpsAll = allD.map(function (o) {
       var c = cloneStroke(o, o.p.map(mvS));
-      if (grp) { if (o.gid) { gm[o.gid] = gm[o.gid] || newGid(); c.gid = gm[o.gid]; } } else delete c.gid;       // グループを複製すると、複製も、別のグループになる
+      if (grp || items.indexOf(o) < 0) { if (o.gid) { gm[o.gid] = gm[o.gid] || newGid(); c.gid = gm[o.gid]; } } else delete c.gid;       // グループを複製すると、複製も、別のグループになる
       return c;
-    });
-    remapCt(cps); cps.forEach(function (c) { strokes.push(c); }); commit(before); ringPrev = items;       // 円に並べる用：複製のもと
+    }), cps = items.map(function (o) { return cpsAll[allD.indexOf(o)]; });       // cps＝選んでいたものの複製／cpsAll＝穴の持ち主の図形も入れた全部
+    remapCtWhole(cpsAll); cpsAll.forEach(function (c) { strokes.push(c); }); commit(before); ringPrev = items;       // 円に並べる用：複製のもと
     if (grp) { grp.items = cps; grp.gid = cps[0].gid || null; grp.poly = grp.poly.map(mvS); } else selStroke = cps[0];
     requestDraw(false);
   }
@@ -6164,15 +6417,16 @@
   });
   function flipSel(dir) {                           // 反転したコピーを、元の線の枠の、すぐ左・右・上・下（'l' 'r' 't' 'b'）に、ぴったり並べて置く（元の線は、そのまま）
     if ((!selStroke && !grp) || !img) return;
-    var o = selStroke, F = grp ? groupFrame() : frameOf(o);
+    var o = selStroke, F = grp ? groupFrame() : frameOf(o), allW = cutPartners(grp ? grp.items : [o]);
+    if (allW.length > (grp ? grp.items.length : 1)) { F = { minX: 1e9, minY: 1e9, maxX: -1e9, maxY: -1e9 }; allW.forEach(function (x) { var f = frameOf(x); F.minX = Math.min(F.minX, f.minX); F.minY = Math.min(F.minY, f.minY); F.maxX = Math.max(F.maxX, f.maxX); F.maxY = Math.max(F.maxY, f.maxY); }); }       // 切り抜きの穴：持ち主の図形ぜんぶの枠で、鏡に映す
     var out = dir === 'l' ? F.minX <= 0 : dir === 'r' ? F.maxX >= img.naturalWidth : dir === 't' ? F.minY <= 0 : F.maxY >= img.naturalHeight;
     if (out) { showNote('編み図の外になるので、置けません'); return; }
     var horiz = dir === 'l' || dir === 'r', ax = 2 * (dir === 'l' ? F.minX : dir === 'r' ? F.maxX : dir === 't' ? F.minY : F.maxY);       // 鏡の位置（元の線の枠の、その側のはし）
     if (gridOn && grid && !grid.fld) { var cc = cellsOf(grp ? grp.items : [o]); ax = 2 * (dir === 'l' ? gX(cc.i0) : dir === 'r' ? gX(cc.i1 + 1) : dir === 't' ? gY(cc.j0) : gY(cc.j1 + 1)); }       // マス目の時：使っているマスの、外側の境目の線で、鏡に映す（コピーが、となりのマスに、ぴったり並ぶ）
     var mir = function (st) { var mc = cloneStroke(st, st.p.map(function (q) { return horiz ? [ax - q[0], q[1]] : [q[0], ax - q[1]]; })); if (capable(mc) && mc.cap === 'c') mc.sl = mc.sl === -1 ? 1 : -1; return mc; };       // 斜めの向きも、鏡に映したように、反転
     var before = strokes.slice();
-    if (grp) { var gm = {}, cpsG = grp.items.map(function (o) { var c = mir(o); if (o.gid) { gm[o.gid] = gm[o.gid] || newGid(); c.gid = gm[o.gid]; } return c; }); remapCt(cpsG); cpsG.forEach(function (c) { strokes.push(c); }); commit(before); grp.items = cpsG; grp.poly = grp.poly.map(function (q) { return horiz ? [ax - q[0], q[1]] : [q[0], ax - q[1]]; }); }
-    else { var cp = mir(o); delete cp.gid; remapCt([cp]); strokes.push(cp); commit(before); selStroke = cp; }
+    if (grp) { var gm = {}, allG = cutPartners(grp.items), cpsGA = allG.map(function (o) { var c = mir(o); if (o.gid) { gm[o.gid] = gm[o.gid] || newGid(); c.gid = gm[o.gid]; } return c; }), cpsG = grp.items.map(function (o) { return cpsGA[allG.indexOf(o)]; }); remapCtWhole(cpsGA); cpsGA.forEach(function (c) { strokes.push(c); }); commit(before); grp.items = cpsG; grp.poly = grp.poly.map(function (q) { return horiz ? [ax - q[0], q[1]] : [q[0], ax - q[1]]; }); }
+    else { var allF = cutPartners([o]), cpsF = allF.map(function (x) { var c = mir(x); if (x === o) delete c.gid; return c; }), cp = cpsF[allF.indexOf(o)]; remapCtWhole(cpsF); cpsF.forEach(function (c) { strokes.push(c); }); commit(before); selStroke = cp; }
     requestDraw(false);
   }
   $('sel-flip').addEventListener('click', function () {      // 「反転」：矢印を出す／しまう
@@ -6393,6 +6647,11 @@
   function hit(st, x, y, tol) {
     var p = st.p;
     if (st.k === 'z' && st.ct && PEN.tool !== 'select' && PEN.tool !== 'cut') return false;
+    if (st.k !== 'z' && st.ct && PEN.tool !== 'cut') {       // 切り抜かれた図形：穴の中は、図形では、ない（そこをタップしたら、図形を選ばず、塗れる）
+      var hz, hzq, hNon = [];
+      for (hz = 0; hz < strokes.length; hz++) { hzq = strokes[hz]; if (hzq.k === 'z' && hzq.ct === st.ct) { if (hzq.pl) { if (inPoly(x, y, hzq.p)) return false; } else hNon.push(hzq); } }
+      if (hNon.length && inPoly(x, y, hNon[hNon.length - 1].p) && !(hNon.length > 1 && inPoly(x, y, hNon[hNon.length - 2].p))) return false;       // 「今の段だけ」：いちばん新しい穴の中（1つ前の穴の中は、塗りにもどる）
+    }
     if (st.k === 'z' && st.ct) {                      // 切り抜きの穴：その「段」（1つ前の穴の外側）だけ、つかめる。前の段の所は、前の段の穴をつかむ
       var zx = strokes.indexOf(st), zq; for (zq = zx - 1; zq >= 0; zq--) if (strokes[zq].k === 'z' && strokes[zq].ct === st.ct) { if (inPoly(x, y, strokes[zq].p)) return false; break; }
     }
@@ -6580,7 +6839,7 @@
       requestDraw(false); return;
     }
     if (PEN.tool === 'bucket') { cur = null; bucketDrag = { before: strokes.slice(), rings: [], count: 0, last: [e.clientX, e.clientY], first: true, cache: null }; requestDraw(false); return; }         // 記号を塗る：ドラッグでは、何もしない（ちょんと触れた時だけ）
-    if (PEN.tool === 'memo' && PEN.memo === 'text') { cur = null; requestDraw(false); return; }         // メモ（文字）：ドラッグでは、何も描かない（ちょんと触れた時だけ、文字を置く）
+    if (PEN.tool === 'memo' && (PEN.memo === 'text' || PEN.memo === 'stamp')) { cur = null; requestDraw(false); return; }         // メモ（文字）：ドラッグでは、何も描かない（ちょんと触れた時だけ、文字を置く）
     var k = (PEN.tool === 'tri' || PEN.tool === 'cut' || PEN.tool === 'fan' || ((PEN.tool === 'dia' || PEN.tool === 'half' || PEN.tool === 'hex' || PEN.tool === 'free') || PEN.tool === 'lens' || PEN.tool === 'my' || PEN.tool === 'bucket')) ? 'f' : (PEN.tool === 'line' || PEN.tool === 'arrow') ? 'l' : (PEN.tool === 'rect' ? 'r' : (PEN.tool === 'ellipse' ? 'e' : 'p'));
     cur = { k: k, c: PEN.color, a: PEN.alpha, w: PEN.width / scale, p: [] };
     if (RSM) cur.rsp = 1;       // 定規で貼っている図形：貼っている最中から、定規の色で見せる
@@ -6668,6 +6927,8 @@
       if (selStroke || grp) clearSel();
       if (eraseChanged) commit(eraseBefore);          // 切りとられた線があれば、記録に入れる（線の数が、同じでも）
       eraseBefore = null; eraserPos = null; erasePrev = null; eraseChanged = false;
+    } else if (cur && cur.cutting && maxMove < tapMax() && (Date.now() - strokeT0) < 1500 && (function () { var zt = selectAt(startPt[0], startPt[1], TAP_SELECT); if (zt && zt.k === 'z') { endAttrSession(); grp = null; selStroke = zt; selEngaged = true; return true; } return false; })()) {
+      cur = null; requestDraw(false);       // 切り抜きのまま、できている穴を、ちょんと触れたら、その穴を選ぶ（新しく切り抜かない）
     } else if (!cur && PEN.tool === 'bucket') {       // 記号を塗る：ちょんと触れた時だけ
       if (bucketDrag && bucketDrag.count > 0) { bkGridNote(); if (bucketDrag.count > 1) { var bgid = newGid(); strokes.slice(bucketDrag.before.length).forEach(function (o) { o.gid = bgid; }); } commit(bucketDrag.before); }       // 1回のなぞりで塗った分は、1つのグループ（直線と同じように、どれかをさわると、まとめて選べる・動かせる・複製できる）       // なぞって塗った分は、「もどす」1回で、まとめて消える
       else if (maxMove < ((lastPt && lastPt.pointerType === 'touch') ? 12 : (lastPt && lastPt.pointerType === 'pen') ? 24 : 6) && (Date.now() - strokeT0) < 1500) {       // 2026.12.08 ペンシルは、少し動いても（24pxまで）、何も塗れなかった時は、「ちょん触れ」として、触れ始めた所を塗る
@@ -6677,11 +6938,22 @@
         else { var nb0 = strokes.length; bucketFill((startPt[0] - offsetX) / scale, (startPt[1] - offsetY) / scale); if (strokes.length > nb0) bkGridNote(); }
       }
       bucketDrag = null;
+    } else if (!cur && PEN.tool === 'memo' && PEN.memo === 'stamp') {       // メモ（スタンプ）：ちょんと触れた時だけ。文字・スタンプの上なら「選ぶ」、何もない所なら「置く」
+      if (maxMove < 6 && (Date.now() - strokeT0) < 800) {
+        var sx0 = null, sxi = (startPt[0] - offsetX) / scale, syi = (startPt[1] - offsetY) / scale, sii;
+        for (sii = strokes.length - 1; sii >= 0; sii--) if (strokes[sii].k === 'x' && hit(strokes[sii], sxi, syi, 4 / scale)) { sx0 = strokes[sii]; break; }
+        if (sx0) { grp = null; selStroke = sx0; selEngaged = true; if (isNote(sx0)) openTextDialog(sx0, null); }
+        else if (selWasEngaged) clearSel();
+        else if (sxi >= 0 && syi >= 0 && sxi <= img.naturalWidth && syi <= img.naturalHeight) {
+          var sit = STAMP_LIST[PEN.stampIdx || 0] || STAMP_LIST[0], sbefore = strokes.slice(), sst = { k: 'x', c: PEN.memoColor, a: 1, w: (sit.n ? NOTE_SIZE_K : STAMP_SIZE_K) * MEMO_FS_PX[PEN.memoW] / scale, p: [[sxi, syi]], tx: STAMP_PREFIX + sit.k, rot: sit.r * Math.PI / 180, ink: true };
+          strokes.push(sst); commit(sbefore); selStroke = sst; selEngaged = true; if (sit.n) openTextDialog(sst, null);       // 付せんは、すぐ、文字を書く画面。置いたスタンプは、選ばれた状態：動かす・大きさ・色・回す、が、そのままできる
+        }
+      }
     } else if (!cur && PEN.tool === 'memo' && PEN.memo === 'text') {       // メモ（文字）：ちょんと触れた時だけ。文字の上なら「直す」、何もない所なら「置く」
       if (maxMove < 6 && (Date.now() - strokeT0) < 800) {
         var tx0 = null, ix0 = (startPt[0] - offsetX) / scale, iy0 = (startPt[1] - offsetY) / scale, ii0;
         for (ii0 = strokes.length - 1; ii0 >= 0; ii0--) if (strokes[ii0].k === 'x' && hit(strokes[ii0], ix0, iy0, 4 / scale)) { tx0 = strokes[ii0]; break; }
-        if (tx0) { grp = null; selStroke = tx0; selEngaged = true; openTextDialog(tx0, null); }
+        if (tx0) { grp = null; selStroke = tx0; selEngaged = true; if (!isStamp(tx0) || isNote(tx0)) openTextDialog(tx0, null); }
         else if (selWasEngaged) clearSel();
         else openTextDialog(null, startPt);
       }
@@ -7175,7 +7447,7 @@
   /* ---------- 操作盤（道具・カラー・太さ・濃さ・一括削除・開閉） ---------- */
   var TOOL_HINT = { pen: 'なぞったところを、塗ります', line: 'ドラッグした長さの、まっすぐな線を引きます', rect: 'ドラッグした範囲を、四角く塗ります', ellipse: 'ドラッグした範囲を、円（楕円）に塗ります。ほぼ正円なら、正円になります', select: '線をタップして選びます。囲むと、まとめて選べます。動かす・大きさを変える・回転・複製・反転・削除・色の変更ができます', erase: '触れた所だけを、消します。※四角や円は、触れると全体が消えます', memo: 'メモ：ペンで字を書いたり、文字を置いたりできます', tally: 'タップした所に、1・2・3…と番号がつきます。色を選んで、色ごとに、99まで数えられます' };
   TOOL_HINT.bucket = '編み目記号をタップするだけで塗ることができます。マス目は、直線・四角で塗れます。';
-  var TOOL_TIP = { memo: '編み図の上に、ペンで字を書いたり、文字を置いたりできます', tally: TOOL_HINT.tally, ruler: '文章の編み方の読んでいる行の下に、板をのせて、うっすら隠します。上下に動かせて、色も選べます' };
+  var TOOL_TIP = { memo: '編み図の上に、ペンで字を書いたり、文字や、矢印・記号のスタンプを置いたりできます', tally: TOOL_HINT.tally, ruler: '文章の編み方の読んでいる行の下に、板をのせて、うっすら隠します。上下に動かせて、色も選べます' };
   document.querySelectorAll('.mk-t').forEach(function (b) { var t = TOOL_TIP[b.getAttribute('data-t')]; if (t) b.setAttribute('data-tip', t); });       // 道具のボタン：マウスを乗せた時の、説明（大メニューの道具の説明は、メニューの「基本的な使い方」へまとめた。ここは、ほかの道具の中の分だけ）
   function cutCursor() {                           // 切り抜き：カッターナイフの形の矢印（36px）。刃の先が、触れる位置
     var o = 'stroke="#6B5258" stroke-opacity=".7" stroke-width="1.3" stroke-linejoin="round"';
@@ -7308,7 +7580,7 @@
       var w = +b.getAttribute('data-w'), tg = selTarget();
       if (PEN.tool === 'erase') { PEN.eraseW = w; saveSt(); syncUI(); requestDraw(false); return; }       // 消しゴム：消す範囲の大きさ（ペンの太さは、変えない）
       if (tg) {
-        if (isInk(tg)) { applyToSel({ w: (tg.k === 'x' ? MEMO_FS_PX : MEMO_PEN_PX)[w] }, true); }       // メモペンの太さ／文字の大きさ
+        if (isInk(tg)) { applyToSel({ w: (tg.k === 'x' ? MEMO_FS_PX : MEMO_PEN_PX)[w] * (isNote(tg) ? NOTE_SIZE_K : isStamp(tg) ? STAMP_SIZE_K : 1) }, true); }       // メモペンの太さ／文字の大きさ
         else {
           if (isFillKind(tg) && !holOf(tg)) return;       // 四角・円（塗りつぶし）は、太さを使わない（ボタンは、白抜き）
           applyToSel({ w: w }, true);
