@@ -1451,7 +1451,7 @@
   var panelPos = null;                             // 操作盤を動かした位置 { r:右端からの距離, t:上からの距離 }。null ならもとの位置
   var grid = null, gridOn = false, gridShow = true;       // gridShow：マス目の点線を見せるか（吸着は、見せなくても、続く）
   var _g0 = 0;                  // grid：見つけたマス目 { px, ox, py, oy }（横の線は x = ox + n×px、縦の線は y = oy + n×py）／ gridOn：マス目への吸着・表示の入／切
-  var restoreMode = false, rvA = null, rvB = null, revKey = '';       // restoreMode：復元マーカー（白黒・うすく表示のとき、直線・四角でなぞると、その所が、もとの色にもどる）の入／切
+  var restoreMode = false, rvA = null, rvB = null, rvM = null, rvI = null, rvMKey = '', rvIKey = '', rvIImg = null, revKey = '';       // restoreMode：復元マーカー（白黒・うすく表示のとき、直線・四角でなぞると、その所が、もとの色にもどる）の入／切
   function rvAvail() { return !!(img && (mono || fade) && gridOn && grid); }       // 復元マーカーは、マス目の編み図（マス目に合わせるが入）で、白黒・うすくの時だけ
   function rvTool() { return restoreMode && rvAvail() && (PEN.tool === 'line' || PEN.tool === 'rect'); }       // いま、復元マーカーで、なぞる状態か
   var mono = false, monoSrc = null, fade = false, fadeSrc = null;      // mono：白黒表示の入／切  monoSrc：白黒にした画像（元の画像は、書き換えない）  fade：カラーのまま、うすく見せる入／切  fadeSrc：うすくした画像（色の所だけ、うすく。黒い線・記号は、そのまま）
@@ -2724,18 +2724,31 @@
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { requestDraw(); });       // フォントが読み込まれたら、描きなおす
   var lastVkey = '', hqTimer = 0;
   function drawReveal(c, dpr, iw, ih) {            // 直線・四角でなぞった所だけ、もとの色の編み図を、重ねる（うすい・白黒の上に）
-    var L = [], i, o;
-    var all = cur && cur.rv ? strokes.concat([cur]) : strokes;
-    for (i = 0; i < all.length; i++) { o = all[i]; if (o.rv && (o.k === 'l' || o.k === 'r') && !o.ink) { o = Object.assign({}, o, { c: '#FFFFFF', a: 1, _rv: true }); L.push(o); } }
-    if (!L.length) return;
-    if (!rvA) { rvA = document.createElement('canvas'); rvB = document.createElement('canvas'); }
-    if (rvA.width !== cv.width || rvA.height !== cv.height) { rvA.width = rvB.width = cv.width; rvA.height = rvB.height = cv.height; }
+    var Lc = [], i, o, curRv = !!(cur && cur.rv && (cur.k === 'l' || cur.k === 'r') && !cur.ink);
+    for (i = 0; i < strokes.length; i++) { o = strokes[i]; if (o.rv && (o.k === 'l' || o.k === 'r') && !o.ink) Lc.push(Object.assign({}, o, { c: '#FFFFFF', a: 1, _rv: true })); }
+    if (!Lc.length && !curRv) return;
+    if (!rvA) { rvA = document.createElement('canvas'); rvB = document.createElement('canvas'); rvM = document.createElement('canvas'); rvI = document.createElement('canvas'); }
+    var cw = cv.width, ch = cv.height;
+    if (rvA.width !== cw || rvA.height !== ch) { rvA.width = rvB.width = rvM.width = rvI.width = cw; rvA.height = rvB.height = rvM.height = rvI.height = ch; rvMKey = rvIKey = ''; }
+    var vk = cw + 'x' + ch + '|' + scale + '|' + offsetX + '|' + offsetY;       // 見ている位置・大きさ
+    var mk = vk + '|' + ver + '|' + strokes.length, ik = vk + '|' + iw + 'x' + ih;
+    if (rvIImg !== img || rvIKey !== ik) {       // 2026.12.14 軽く：画像を、いまの見え方で、1回だけ描いて、覚えておく（なぞっている間、毎回、大きな画像を、拡大して描かない）
+      var g = rvI.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cw, ch);
+      g.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY); g.imageSmoothingEnabled = true; g.drawImage(img, 0, 0, iw, ih);
+      rvIImg = img; rvIKey = ik;
+    }
+    if (rvMKey !== mk) {       // 2026.12.14 軽く：もう確定した線の型紙も、覚えておく（なぞっている線だけを、毎回、足す）
+      var m = rvM.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; m.clearRect(0, 0, cw, ch);
+      if (Lc.length) drawFillList(m, Lc, dpr);
+      rvMKey = mk;
+    }
     var a = rvA.getContext('2d'), b = rvB.getContext('2d');
-    a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, rvA.width, rvA.height);
-    drawFillList(a, L, dpr);                         // なぞった形（線・四角）だけの、型紙
-    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1; b.clearRect(0, 0, rvB.width, rvB.height);
-    b.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY); b.imageSmoothingEnabled = true; b.drawImage(img, 0, 0, iw, ih);
-    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'destination-in'; b.drawImage(rvA, 0, 0); b.globalCompositeOperation = 'source-over';
+    a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, cw, ch);
+    a.drawImage(rvM, 0, 0);
+    if (curRv) drawFillList(a, [Object.assign({}, cur, { c: '#FFFFFF', a: 1, _rv: true })], dpr);       // なぞっている線
+    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1; b.clearRect(0, 0, cw, ch);
+    b.drawImage(rvI, 0, 0);
+    b.globalCompositeOperation = 'destination-in'; b.drawImage(rvA, 0, 0); b.globalCompositeOperation = 'source-over';
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(rvB, 0, 0); c.restore();
   }
   function drawChart(dpr) {
@@ -3111,12 +3124,26 @@
       if (holes && s.ct && holes[s.ct] && s.k !== 'z') drawScopedCut(c, s, holes[s.ct], dpr); else drawStroke(c, s, dpr);
     }
   }
+  function markerUncovered(W, H, dpr) {              // 2026.12.15 拡大して、塗りが画面の外に出たあと、縮小で、画面に入ってくる塗りが、ある時：前に描いた絵には、その塗りが入っていないので、のばさず、すぐに描き直す
+    try {
+      var cw = W / dpr, ch = H / dpr, cx0 = -cacheOX / cacheS, cy0 = -cacheOY / cacheS, cx1 = (cw - cacheOX) / cacheS, cy1 = (ch - cacheOY) / cacheS;
+      var nx0 = -offsetX / scale, ny0 = -offsetY / scale, nx1 = (cw - offsetX) / scale, ny1 = (ch - offsetY) / scale, m = 1;
+      if (nx0 >= cx0 - m && ny0 >= cy0 - m && nx1 <= cx1 + m && ny1 <= cy1 + m) return false;       // いまの見える範囲が、前の絵の範囲の中：のばして、だいじょうぶ
+      for (var i = 0; i < strokes.length; i++) {
+        var f = frameOf(strokes[i]);
+        if (f.maxX < nx0 || f.minX > nx1 || f.maxY < ny0 || f.minY > ny1) continue;       // 見えない塗り
+        if (f.minX >= cx0 && f.maxX <= cx1 && f.minY >= cy0 && f.maxY <= cy1) continue;       // 前の絵に、ぜんぶ入っている塗り
+        return true;
+      }
+      return false;
+    } catch (er) { return true; }
+  }
   function renderMarker(dpr, W, H) {
     mctx.clearRect(0, 0, W, H); ictx.clearRect(0, 0, W, H);
     if (!img) return;
     var vkey = [scale, offsetX, offsetY, W, H].join('|'), key = vkey + '|' + ver, approx = false;
     if (key !== cacheKey) {
-      if (cacheKey !== '' && !appendHint && ver === cacheVerN && W === cacheW && H === cacheH && strokes.length === cacheLen) {
+      if (cacheKey !== '' && !appendHint && ver === cacheVerN && W === cacheW && H === cacheH && strokes.length === cacheLen && !markerUncovered(W, H, dpr)) {
         approx = true; clearTimeout(rebuildT); rebuildT = setTimeout(function () { cacheKey = ''; requestDraw(false); }, 200);       // 拡大・移動の最中は、塗りを描き直さず、前に描いた絵を、のばして見せる（スマホで、重くならないように）。止まって0.2秒たったら、描き直す
       } else if (cacheKey !== '' && appendHint && ver === appendVer && vkey === cacheViewKey && strokes.length === cacheLen + 1 && strokes[strokes.length - 1] === appendHint) {
         if (isInk(appendHint)) cacheHasInk = true; if (appendHint.k === 'z' && appendHint.ct) drawFillList(cctx, strokes, dpr); else drawStroke(isInk(appendHint) ? ictxC : cctx, appendHint, dpr);       // 1本ふえただけ：その1本だけ、描き足す（手書きで、線が多くて�
@@ -5367,6 +5394,23 @@
     m[seed] = 1;
     return m;
   }
+  function axCrossesHole(ax, hole, gw, gh) {       // 2026.12.15 この線（軸の候補）が、鎖編みの輪の「中」を、通りぬけているか。通りぬけていれば、長編みの軸ではない（頭の横棒と、鎖編みが、一直線につながった線）
+    var ux = Math.cos(ax.a), uy = Math.sin(ax.a), t, x, y, hits = 0;
+    for (t = -ax.rb; t <= ax.ra; t++) { x = Math.round(ax.cx + ux * t); y = Math.round(ax.cy + uy * t); if (x >= 0 && y >= 0 && x < gw && y < gh && hole[y * gw + x]) hits++; }
+    return hits >= 2;
+  }
+  function onLongLine(W, gw, gh, NW, NH, sx, sy, th) {       // 2026.12.15 タップした所が、長い線（長編みの軸）の上か？ 軸の横に、鎖編みの輪がくっついていると、輪の縁をタップしたと見まちがえて、輪の中だけ（点）を塗っていた。長い線の上なら、輪より、長編みを優先する
+    try {
+      var bx = -1, by = -1, bd = 1e9, dx, dy, nx, ny, d;
+      for (dy = -4; dy <= 4; dy++) for (dx = -4; dx <= 4; dx++) { nx = sx + dx; ny = sy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || !W[ny * gw + nx]) continue; d = dx * dx + dy * dy; if (d < bd) { bd = d; bx = nx; by = ny; } }
+      if (bx < 0) return false;
+      var capL = Math.max(26 * 3, Math.round(0.3 * Math.max(NW, NH))), ax = axisAt(W, gw, gh, capL, bx, by), thr = Math.max(30, Math.round(0.05 * Math.max(NW, NH)));
+      if (th) thr = Math.max(14, Math.min(thr, Math.round(7 * th)));
+      if (!(ax && ax.total >= Math.max(thr, 8 * (th || 2)))) return false;
+      if (th && axCrossesHole(ax, holeMap(W, gw, gh, th), gw, gh)) return false;       // 輪の中を通りぬける線は、軸ではない
+      return true;
+    } catch (er) { return false; }
+  }
   function loopFill(W, gw, gh, th, sx, sy, x0, y0) {       // 鎖編みの輪っかの、ふちをタップしたら、その輪っかの「中」だけを塗る
     var hole = holeMap(W, gw, gh, th), R = Math.ceil(th * 1.8 + 2), dx, dy, nx, ny, best = -1, bd = 1e9, d, k;
     for (dy = -R; dy <= R; dy++) for (dx = -R; dx <= R; dx++) { nx = sx + dx; ny = sy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue; k = ny * gw + nx; d = dx * dx + dy * dy; if (hole[k] && d <= R * R && d < bd) { bd = d; best = k; } }
@@ -5397,6 +5441,8 @@
     var capL = Math.max(nearR0 * 3, Math.round(0.3 * Math.max(NW, NH))), thr = Math.max(30, Math.round(0.05 * Math.max(NW, NH)));
     if (thLine) thr = Math.max(14, Math.min(thr, Math.round(7 * thLine)));       // 小さい編み図は、長編みも短い：線の太さに合わせて、「長い線」とみなす長さを、短くする
     var sx = seed % gw, sy = (seed - sx) / gw, ax = axisAt(W, gw, gh, capL, sx, sy), n = gw * gh, i, k, t, dd, s, sg;
+    var hmX = thLine ? holeMap(W, gw, gh, thLine) : null;
+    if (ax && hmX && ax.total >= thr && axCrossesHole(ax, hmX, gw, gh)) ax = null;       // 輪の中を通りぬける線（横棒と鎖編みが、つながった線）は、軸にしない
     var ax0 = ax && ax.total >= thr ? ax : null;       // 長い線に見えるものをタップした時も、すぐそばに、もっと長い線（長編みの軸）がないか、調べる（頭の横棒をタップしても、長編みぜんたいを塗る）
     if (!ax || ax.total < thr || ax0) {                         // 十字・よこ棒をタップしたとき：近くにある、いちばん長い線を、軸にする
       var cand = [], seen = new Uint8Array(n), sk = [seed], q, qx, qy, dx, dy, nx, ny, r2 = nearR0 * nearR0, res = [], bt = 0, bestAx = null, bd = 1e9, d;
@@ -5406,11 +5452,15 @@
         for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { nx = qx + dx; ny = qy + dy; if ((dx || dy) && nx >= 0 && ny >= 0 && nx < gw && ny < gh) { i = ny * gw + nx; if (W[i] && !seen[i] && (nx - sx) * (nx - sx) + (ny - sy) * (ny - sy) <= r2) { seen[i] = 1; sk.push(i); } } }
       }
       var stp = Math.max(1, Math.floor(cand.length / 50));
-      for (k = 0; k < cand.length; k += stp) { qx = cand[k] % gw; qy = (cand[k] - qx) / gw; var a2 = axisAt(W, gw, gh, capL, qx, qy); if (a2) { res.push(a2); if (a2.total > bt) bt = a2.total; } }
+      for (k = 0; k < cand.length; k += stp) { qx = cand[k] % gw; qy = (cand[k] - qx) / gw; var a2 = axisAt(W, gw, gh, capL, qx, qy); if (a2 && hmX && a2.total >= thr && axCrossesHole(a2, hmX, gw, gh)) a2 = null; if (a2) { res.push(a2); if (a2.total > bt) bt = a2.total; } }
       for (k = 0; k < res.length; k++) { if (res[k].total >= 0.85 * bt) { d = (res[k].cx - sx) * (res[k].cx - sx) + (res[k].cy - sy) * (res[k].cy - sy); if (d < bd) { bd = d; bestAx = res[k]; } } }
       if (ax0) {
         var okLong = false;
-        if (bestAx && bestAx.total >= 1.8 * ax0.total) { var bux = Math.cos(bestAx.a), buy = Math.sin(bestAx.a), tq = Math.max(-bestAx.rb, Math.min(bestAx.ra, (sx - bestAx.cx) * bux + (sy - bestAx.cy) * buy)), dxq = sx - (bestAx.cx + bux * tq), dyq = sy - (bestAx.cy + buy * tq); okLong = Math.sqrt(dxq * dxq + dyq * dyq) <= 0.6 * ax0.total; }
+        if (bestAx && bestAx.total >= 1.8 * ax0.total) { var bux = Math.cos(bestAx.a), buy = Math.sin(bestAx.a), tq = Math.max(-bestAx.rb, Math.min(bestAx.ra, (sx - bestAx.cx) * bux + (sy - bestAx.cy) * buy)), dxq = sx - (bestAx.cx + bux * tq), dyq = sy - (bestAx.cy + buy * tq); okLong = Math.sqrt(dxq * dxq + dyq * dyq) <= 0.6 * ax0.total;
+          if (okLong) {       // 2026.12.15 長編みの軸（ax0）をタップしたのに、頭の横棒と鎖編みが一直線につながった「横に長い線」を、軸とまちがえて、2本の長編みと鎖編みを、まとめて塗っていた。→ 横棒をタップした時（長い軸が、タップした線の「まん中」で交わる）だけ、長い軸に切りかえる。軸の「はし」で交わる時は、タップした線が軸（切りかえない）
+            var u0x = Math.cos(ax0.a), u0y = Math.sin(ax0.a), cr = u0x * buy - u0y * bux;
+            if (Math.abs(cr) > 0.3) { var t0 = ((bestAx.cx - ax0.cx) * buy - (bestAx.cy - ax0.cy) * bux) / cr; if (t0 > 0.55 * ax0.ra || t0 < -0.55 * ax0.rb) okLong = false; }
+          } }
         ax = okLong ? bestAx : ax0;
       } else { ax = bestAx; if (!ax || ax.total < thr) return null; }
     }
@@ -5444,6 +5494,13 @@
       var lo0 = tmin0 === null ? -ax.rb : Math.max(tmin0, -ax.rb), hi1 = tmax0 === null ? ax.ra : Math.min(tmax0, ax.ra), tc0 = Math.round((lo0 + hi1) / 2);       // 軸の、新しい、はしからはしまで（中心からの位置）。中心を、その、まん中にずらす
       if (hi1 - lo0 < 4) return;
       ax.cx = ax.cx + ux0 * tc0; ax.cy = ax.cy + uy0 * tc0; ax.ra = hi1 - tc0; ax.rb = tc0 - lo0; ax.total = ax.ra + ax.rb;
+    })();
+    (function trimLoops() {       // 2026.12.15 軸のはしが、鎖編みの輪にくっついている時（ぼやけた小さい編み図）：軸を、輪の手前で止める（輪まで、一緒に塗らないため）
+      if (!hmX) return;
+      var ux2 = Math.cos(ax.a), uy2 = Math.sin(ax.a), gapT = Math.ceil(thLine * 1.2) + 1, t2, x2, y2, newRa = ax.ra, newRb = ax.rb;
+      for (t2 = 0; t2 <= ax.ra; t2++) { x2 = Math.round(ax.cx + ux2 * t2); y2 = Math.round(ax.cy + uy2 * t2); if (x2 >= 0 && y2 >= 0 && x2 < gw && y2 < gh && hmX[y2 * gw + x2]) { newRa = Math.max(0, t2 - gapT); break; } }
+      for (t2 = 0; t2 <= ax.rb; t2++) { x2 = Math.round(ax.cx - ux2 * t2); y2 = Math.round(ax.cy - uy2 * t2); if (x2 >= 0 && y2 >= 0 && x2 < gw && y2 < gh && hmX[y2 * gw + x2]) { newRb = Math.max(0, t2 - gapT); break; } }
+      if (newRa + newRb >= Math.max(10, 0.5 * ax.total)) { ax.ra = newRa; ax.rb = newRb; ax.total = newRa + newRb; }       // 短くなりすぎる時は、やらない
     })();
     var mark = new Uint8Array(n), ux = Math.cos(ax.a), uy = Math.sin(ax.a), vx = -uy, vy = ux, px, py, pcap = Math.round(0.18 * ax.total), gp, last, ox2, oy2, ex, ey;
     var lpm = thLine ? loopMask(W, gw, gh, thLine) : null;
@@ -5492,6 +5549,15 @@
     if (seed < 0) { showNote('線が見つかりません。線の、すぐ上をタップしてね'); return; }
     var nearR = PEN.bkR === 1 ? Math.max(26, Math.round(0.035 * Math.max(NW, NH))) : PEN.bkR === 2 ? Math.max(60, Math.round(0.08 * Math.max(NW, NH))) : 0, trunc = false;       // 近く／広め：タップした所から、この距離までの線だけ塗る
     var axMark = PEN.bkR === 1 ? axisMark(W, gw, gh, NW, NH, seed, nearR, bkTh) : null;       // 狭く：長い線が見つかれば、その1本だけ       // 狭く：長い線が見つかれば、その1本だけ
+    if (axMark) {       // 2026.12.15 点だけが塗られる不具合：長編みの根もと（線が集まる所）は、軸の印が細い帯。タップに一番近い線の点が、帯のはしからはずれて、まわりに、印がないと、広がれず、点になっていた。→ まわりに印がなければ、いちばん近い印の点に、置きかえる（近くに印がなければ、軸ではないとして、ふつうの塗り方に）
+      var nbm = 0, sx9 = seed % gw, sy9 = (seed - sx9) / gw, dx9, dy9;
+      for (dy9 = -1; dy9 <= 1; dy9++) for (dx9 = -1; dx9 <= 1; dx9++) if ((dx9 || dy9) && sx9 + dx9 >= 0 && sy9 + dy9 >= 0 && sx9 + dx9 < gw && sy9 + dy9 < gh && axMark[(sy9 + dy9) * gw + sx9 + dx9]) nbm++;
+      if (nbm === 0) {
+        var rsd = Math.max(10, Math.round(6 * (bkTh || 2))), bsd = -1, bdd = 1e9, ux9, uy9, dd9;
+        for (uy9 = Math.max(0, sy9 - rsd); uy9 <= Math.min(gh - 1, sy9 + rsd); uy9++) for (ux9 = Math.max(0, sx9 - rsd); ux9 <= Math.min(gw - 1, sx9 + rsd); ux9++) { if (!axMark[uy9 * gw + ux9] || (ux9 === sx9 && uy9 === sy9)) continue; dd9 = (ux9 - sx9) * (ux9 - sx9) + (uy9 - sy9) * (uy9 - sy9); if (dd9 < bdd) { bdd = dd9; bsd = uy9 * gw + ux9; } }
+        if (bsd >= 0 && bdd <= rsd * rsd) seed = bsd; else axMark = null;
+      }
+    }
     if (nearR && !axMark) {                            // 長編みなど、長い線の記号は、最低でも1つ、ぜんぶ塗る：タップした所の近くから、まっすぐな線が、どこまで続くかを調べて、その分は、はんいに入れる
       var capL = Math.max(nearR * 3, Math.round(0.3 * Math.max(NW, NH))), rayLen = function (ox, oy, a) {
         var l = 0, g = 0, ux = Math.cos(a), uy = Math.sin(a), t, px, py, ok, ddx, ddy;
@@ -5734,7 +5800,7 @@
         for (guy = Math.max(0, sy - gr); guy <= Math.min(gh - 1, sy + gr); guy++) for (gux = Math.max(0, sx - gr); gux <= Math.min(gw - 1, sx + gr); gux++) if (!W2[guy * gw + gux]) { gdd = (gux - sx) * (gux - sx) + (guy - sy) * (guy - sy); if (gdd < gbd) { gbd = gdd; gbx = gux; gby = guy; } }
         if (gbx >= 0) { sx = gbx; sy = gby; gridHit = true; }
       }
-      if (!gridHit && !drag && PEN.bkR === 1 && thG && loopFill(W, gw, gh, thG, sx, sy, x0, y0)) return;       // 鎖編みの輪っか：中だけ塗る
+      if (!gridHit && !drag && PEN.bkR === 1 && thG && !onLongLine(W, gw, gh, NW, NH, sx, sy, thG) && loopFill(W, gw, gh, thG, sx, sy, x0, y0)) return;       // 鎖編みの輪っか：中だけ塗る
       if (!gridHit) { if (!drag) bucketLine(W, gw, gh, sx, sy, x0, y0, NW, NH); return; }       // 線の上：その記号の線に沿って、塗る（長編み・細編みなど、中のない記号）
     }       // 線の上：その記号の線に沿って、塗る（長編み・細編みなど、中のない記号）
     var R = new Uint8Array(n), stack = [sy * gw + sx], cnt = 0, q, qx, qy, leak = false, LIMIT = Math.min(Math.floor(NW * NH * 0.35), 1500000); if (thG) LIMIT = Math.min(LIMIT, Math.round(60 * thG * thG));
@@ -5752,7 +5818,7 @@
     var snapLine = function (rpx) {                 // タップした所から近い線をさがして、その線に沿って塗る（ペンシルで、少しずれても塗れるように）
       if (drag) return false; var rr = Math.max(3, Math.min(60, Math.round(rpx / Math.max(scale, 0.05)))), bx = -1, by = -1, bd = 1e9, ux, uy, dd;
       for (uy = Math.max(0, sy - rr); uy <= Math.min(gh - 1, sy + rr); uy++) for (ux = Math.max(0, sx - rr); ux <= Math.min(gw - 1, sx + rr); ux++) if (W[uy * gw + ux]) { dd = (ux - sx) * (ux - sx) + (uy - sy) * (uy - sy); if (dd < bd) { bd = dd; bx = ux; by = uy; } }
-      if (bx < 0 || bd > rr * rr) return false; if (PEN.bkR === 1 && thG && loopFill(W, gw, gh, thG, bx, by, x0, y0)) return true; bucketLine(W, gw, gh, bx, by, x0, y0, NW, NH); return true;
+      if (bx < 0 || bd > rr * rr) return false; if (PEN.bkR === 1 && thG && !onLongLine(W, gw, gh, NW, NH, bx, by, thG) && loopFill(W, gw, gh, thG, bx, by, x0, y0)) return true; bucketLine(W, gw, gh, bx, by, x0, y0, NW, NH); return true;
     };
     var growR = 0;
     if (leak && snapLine((lastPt && (lastPt.pointerType === 'pen' || lastPt.pointerType === 'touch')) ? 22 : 14)) return;       // 2026.12.08 ペンシル・指は、線から22pxまでの近くの線を塗る（マウスは14px）       // 囲みの外で、線のすぐ近く：その線を塗る
