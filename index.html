@@ -482,6 +482,7 @@
     }
     .file-pick { padding: 14px 12px; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: var(--text); letter-spacing: .04em; cursor: pointer; transition: background .15s; }
     .file-pick b { font-weight: 700; }
+    a.file-pick { text-decoration: none; color: var(--text); }
     .file-pick:active { transform: scale(.98); }
     @media (hover: hover) { .file-pick:hover { background: #F2F7F8; } }
     .file-has { position: relative; padding: 14px 48px; }                                          /* 画像を開いている時：同じ点線の枠の中に、ファイル名（中央）。✕は、右がわ。枠を押すと、編み図を選び直せる */
@@ -652,8 +653,9 @@
     .sel-poly.grp polygon { fill: rgba(111, 154, 170, .09); stroke-width: 2; stroke-dasharray: 6 5; stroke-linejoin: round; stroke-linecap: round; }       /* 囲んで選んだ時：囲んだ形のまま */
     #sel-arrows { position: fixed; inset: 0; z-index: 24; pointer-events: none; }
     #sel-arrows[hidden] { display: none; }
-    .sel-arrow { position: fixed; width: 30px; height: 30px; padding: 0; border-radius: 50%; background: #fff; border: 1.5px solid #6F9AAA; color: #6B5258; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; box-shadow: 0 1px 3px rgba(70, 105, 120, .3); transition: background .15s; }
-    .sel-arrow svg { width: 16px; height: 16px; display: block; }
+    .sel-arrow { position: fixed; width: 26px; height: 26px; opacity: .6; padding: 0; border-radius: 50%; background: #fff; border: 1.5px solid #6F9AAA; color: #6B5258; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; box-shadow: 0 1px 3px rgba(70, 105, 120, .3); transition: background .15s; }
+    .sel-arrow svg { width: 14px; height: 14px; display: block; }
+    .sel-arrow:hover, .sel-arrow:active, .sel-arrow:focus-visible { opacity: 1; }       /* ふだんは、うすく小さく。触れた時だけ、はっきり */
     .sel-arrow[data-d="b"] svg { transform: rotate(90deg); }
     .sel-arrow[data-d="l"] svg { transform: rotate(180deg); }
     .sel-arrow[data-d="t"] svg { transform: rotate(-90deg); }
@@ -668,7 +670,8 @@
     #meas.live { pointer-events: none; }
     #sel-bar { position: fixed; z-index: 25; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100vw - 16px); gap: 6px; transform: translateX(-50%); }
     #sel-bar[hidden], #sel-bar [hidden] { display: none; }
-    #fill-pop { position: fixed; z-index: 26; transform: translateX(-50%); transition: opacity .5s ease; }
+    #fill-pop { position: fixed; z-index: 26; transform: translateX(-50%); transition: opacity .5s ease; pointer-events: none; }       /* 2026.12.23 まわりは、タッチを通す（次の線を、ここから描き始めても、じゃましない）。ボタンだけ、押せる */
+    #fill-pop .pill-btn { pointer-events: auto; }
     #fill-pop[hidden] { display: none; }
     #fill-pop.fade { opacity: 0; }
     #fill-pop .pill-btn { min-height: 34px; padding: 6px 14px 8px; font-size: 12px; }
@@ -726,7 +729,7 @@
       bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
       width: max-content; max-width: calc(100vw - 32px); background: var(--surface); border: 1.5px solid var(--edge); border-radius: 14px;
       padding: 9px 16px 11px; font-size: 12px; font-weight: 700; color: var(--text); letter-spacing: .04em;
-      line-height: 1.7; box-shadow: var(--shadow); text-align: center;
+      line-height: 1.7; box-shadow: var(--shadow); text-align: center; white-space: pre-line;
       pointer-events: none;                                                  /* 触れても、お知らせの下の、編み図に届く（塗り始めを、じゃましない） */
     }
   
@@ -1230,7 +1233,7 @@
 <div id="menu-panel" role="region" aria-label="メニュー">
   <div id="menu-body">
   <div id="file-slot">
-    <button type="button" class="file-pick" id="file-pick"><b>📂 ファイルを選択して編み図を開く</b></button>
+    <a class="file-pick" id="file-pick" href="knitting-chart-highlighter-guide.pdf" target="_blank" rel="noopener"><b>📖 使い方ガイド（PDF）</b></a>
     <div class="file-pick file-has" id="file-has" role="button" tabindex="0" hidden><span class="file-name" id="file-name"></span><button type="button" class="file-x" id="file-x" aria-label="この編み図を閉じる" data-tip="この編み図を閉じる"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </div>
   <div id="menu-info-slot">
@@ -1241,28 +1244,19 @@
       <button type="button" class="data-note-btn" aria-expanded="false"><span>✿ 基本的な使い方</span><span class="data-note-arrow">▼</span></button>
       <div class="data-note-body">
         <ul>
-          <li>フォルダのマーク（メニューの中にもあります）で、編み図の画像を開きます。</li>
-          <li>「写真を撮る」で、その場で撮った編み図は、アプリを閉じると、編み図が残らず、塗りの続きができません。残したいときは、「画像で保存」（ダウンロードのマーク）を押してください。</li>
-          <li>2本指のピンチで、編み図を拡大・縮小。2本指のまま動かすと、移動できます。</li>
-          <li><b>指／ペン</b>：ペンを使うと、操作エリアに出ます。「ペン」は、ペンで塗って、指で編み図を動かします。「指」は、指でもペンでも塗れます。</li>
-          <li><b>自由に塗る</b>：指やペンでなぞって、自由に塗ります。なぞったあとに止めると、直線・円・四角などに整います。</li>
-          <li><b>直線</b>：ドラッグした長さの、まっすぐな線を引きます。マス目の編み図は、直線・四角で塗ります。「ほかの道具」の「マス目を数える」を「入」にすると、マスにぴったり合います。</li>
-          <li><b>記号を塗る</b>：編み目記号をタップすると、そのまわりが塗れます。なぞると、続けて塗れます。塗った形は、回せます（大きさは変えられません）。<br>きれいな（デジタルの）編み図がおすすめです。ぼやけた写真や影のある写真では、となりの記号まで塗れたり、一部が欠けたりすることがあります。そのときは「自由に塗る」「直線」を使うか、なぞって足してください。<br>マス目の編み図は、この道具では塗れません。「直線」「四角」で塗ってください。「ほかの道具」の「マス目を数える」を「入」にすると、マスにぴったり合い、目数・段数も出ます（くわしくは「マス目機能」）。</li>
-          <li><b>マス目を塗る</b>：「ほかの道具」の「マス目を数える」を「入」にしたときだけ使えます（「切」だと、お知らせが出ます）。塗りたいマスをタップすると、いちばん下の段から、そのマスまでが塗れます。段の中の向きは、「編み方」のプルダウンで選びます：輪編み（いつも右から）／往復（1段目は右から、2段目は左から…と交互）／往復（1段目は左から）。選んだ編み方は、編み図ごとに覚えます。次にタップすると、前の塗りの続きだけが、次の色（色の丸の順）で足されます。マスのない所は、とばします。</li>
-          <li><b>図形</b>：四角・円・三角などを、ドラッグして塗ります。「…」で、ほかの形も選べます。フリーハンドは、ぐるっと一周して、はじめの点（小さな輪）にもどると、パッと塗れます（途中で指を離しても、その形で閉じます）。塗り方（塗りつぶし・くり抜き・切り抜き）は、描いたあとに「選択」で変えられます。「ほかの道具」の「今の段だけ切り抜く」を入にすると、次の段を切り抜いたとき、前の段の穴が塗りにもどります（編み図の段ごと用）。同じ模様を円のかたちに置いて、選択のボタンに「円に沿って複製」を出したいときは、「ほかの道具」の「円に沿って複製」を入にします。</li>
-          <li><b>選択</b>：線をタップして選びます。囲むと、まとめて選べます。動かす・大きさ・回転・複製・色の変更・削除ができます。</li>
-          <li>選んでいる線は、ほかの道具のままでも、上からドラッグすると動かせます。選ぶのをやめるときは、何もない所を1回タップします（そのタップでは、塗ったり図形を置いたりしません）。</li>
-          <li><b>消しゴム</b>：触れた所だけ消えます。四角や円は、触れると全体が消えます。</li>
-          <li><b>ほかの道具</b>：白黒・うすく／左右反転・回す／編み目記号を数える・マス目／定規／メモなどが入っています。</li>
-          <li><b>編み目記号を数える</b>：タップした所に、番号がつきます。色ごとに99まで数えられます。</li>
-          <li><b>メモ</b>：ペンで字を書いたり、文字を置いたりできます。</li>
-          <li><b>定規</b>：編んだ段を、板で隠しながら編み進めます。くわしくは、「定規の使い方」をご覧ください。</li>
-          <li><b>白黒・うすく</b>：押すたびに、白黒→うすい色→もとの色、と変わります。蛍光ペンが見やすくなります。</li>
-          <li><b>復元マーカー</b>（ペンのカードの中）：白黒・うすくにして、「ほかの道具」の「マス目を数える」を「入」にすると使えます。直線でなぞった所だけ、もとの色にもどります。1段ずつ、なぞります。</li>
-          <li><b>左右反転</b>・<b>回す</b>：編み図を、左右に映す・45度ずつ回す。</li>
-          <li><b>マス目</b>：くわしくは、「マス目機能」をご覧ください。</li>
-          <li>道具・太さ・色は、上の操作エリアで選びます。</li>
-          <li>「画像で保存」（ダウンロードのマーク）で、蛍光ペンやメモを書いた編み図を、画像にして残せます。</li>
+          <li>フォルダのマークで、編み図の画像を開きます。2本指で、拡大・縮小・移動ができます。</li>
+          <li>「写真を撮る」で撮った編み図は、アプリを閉じると残りません。「画像で保存」（ダウンロードのマーク）で残してください。</li>
+          <li><b>指／ペン</b>：ペンを使うと、操作エリアに出ます。「ペン」は、ペンで塗って、指で動かします。「指」は、どちらでも塗れます。</li>
+          <li><b>自由に塗る</b>：なぞって塗ります。止めると、直線・円・四角に整います。</li>
+          <li><b>直線</b>：まっすぐな線を引きます。マス目の編み図は、直線・四角で塗ります。</li>
+          <li><b>記号を塗る</b>：くっきりしたデジタル編み図向きです。記号をタップすると塗れます。手書き・写真の図は、直線・四角がおすすめです。</li>
+          <li><b>マス目を塗る</b>：「ほかの道具」の「マス目を数える」を「入」にすると使えます。タップしたマスまで、下の段から塗れます。</li>
+          <li><b>図形</b>：四角・円などを、ドラッグして塗ります。「…」で、ほかの形も選べます。</li>
+          <li><b>選択</b>：線をタップ、または囲んで選びます。動かす・複製・色の変更・削除ができます。何もない所をタップすると、選ぶのをやめます。</li>
+          <li><b>消しゴム</b>：触れた所を消します。</li>
+          <li><b>ほかの道具</b>：白黒・うすく／左右反転・回す／編み目記号を数える・マス目／定規／メモが入っています。</li>
+          <li><b>復元マーカー</b>（ペンのカード）：白黒・うすくと、マス目「入」のときに使えます。なぞった所だけ、もとの色にもどります。</li>
+          <li>「画像で保存」で、塗った編み図を、画像にして残せます。</li>
         </ul>
       </div>
     </div>
@@ -1284,16 +1278,12 @@
       <button type="button" class="data-note-btn" aria-expanded="false"><span>✿ 定規の使い方</span><span class="data-note-arrow">▼</span></button>
       <div class="data-note-body">
         <ul>
-          <li>「ほかの道具」の中の、「直線定規」「自由定規」のスイッチを入れて使います。切ると、板が隠れます（段の形は残ります）。</li>
-          <li>板は、編んだ段をうすく隠します。カウンターの＋／－で、1段ずつ動きます。</li>
-          <li><b>直線定規</b>：横長の板です。ドラッグで、上下に動かせます。マス目があるときは、板の幅を、マスの数で選べます。</li>
-          <li><b>自由定規</b>：段ごとの形を覚えます。松編み・フリルなど、段ごとに形が違う編み図に向いています。</li>
-          <li><b>定規を作る流れ</b>：①形を決める（なぞる・図形・図形から作る…）→ ②段を決める（✓決定。次の段へ進みます）→ ③全部できたら「完了」。</li>
-          <li><b>上のふちだけなぞる</b>：「なぞる」で、横長の、ひらいた線を引くと、その線から下が、1段になります。つくった段があるときは、下の段の上のふちまでです。つぎの段は、上のふちだけ、なぞれば作れます。</li>
-          <li><b>段の複製</b>：新しい段を作るとき、「複製：○段目」を選ぶと、つくった段の形が出てきます。ドラッグで動かして、✓決定を押します。段の色は、段ごとに、順に変わります。「図形から作る」で作った段は、元の塗りも、その色でコピーされます。つくった段を選んでいるときも、「複製」で、その段の形を、ほかの段の形に置きかえられます。</li>
-          <li><b>黒線に吸いつく</b>：オンにすると、「なぞる」とき・引っぱって直すときに、赤い線が、編み図の記号の外側のふちに吸いつきます。</li>
-          <li><b>動かす</b>：オンにすると、いまの段の定規を、ドラッグで動かせます。そのあとカウンターを動かすと、決めた位置にもどります。</li>
-          <li><b>使うときの設定</b>：「下も塗る」（下の段も塗ったままにします）・「動かす」・板の色（プルダウンで、「段ごと」か「ひと色」を選びます。「段ごと」なら、下の段も、その段の色で塗れます）。</li>
+          <li>「ほかの道具」の「直線定規」「自由定規」のスイッチで使います。板が編んだ段を隠し、カウンターの＋／－で、1段ずつ動きます。</li>
+          <li><b>直線定規</b>：横長の板です。ドラッグで、上下に動かせます。</li>
+          <li><b>自由定規</b>：段ごとの形を覚えます。松編み・フリルなどに向いています。</li>
+          <li><b>作る流れ</b>：①形を決める → ②✓決定（次の段へ）→ ③全部できたら「完了」。</li>
+          <li><b>動かす</b>：オンにすると、いまの段をドラッグで動かせます。カウンターを動かすと、決めた位置にもどります。</li>
+          <li><b>使うときの設定</b>：下も塗る・動かす・板の色。</li>
         </ul>
       </div>
     </div>
@@ -1354,7 +1344,7 @@
       </button>
       <!-- ここまで：共有マーク -->
     </div>
-    <div class="last-updated">最終更新：2026.12.18</div>
+    <div class="last-updated">最終更新：2026.12.22</div>
   </div>
   </div>
   </div>
@@ -1441,8 +1431,8 @@
   <p class="mp-h">ペン</p>
   <div class="mp-list">
     <button type="button" class="mp-it pn-it" data-pt="line"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="18.5" cy="5.5" r="1.8"/><path d="M6.9 17.1 17.1 6.9"/></svg></span><span class="pn-tx"><b>直線</b><small>まっすぐな線を、ドラッグで塗ります</small></span></button>
-    <button type="button" class="mp-it pn-it" data-pt="pen"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 .3)"><path d="M5 15.5 15.5 5l3.5 3.5L8.5 19 4.5 19.5z"/><path d="M13.5 7l3.5 3.5"/></g></svg></span><span class="pn-tx"><b>自由に塗る</b><small>なぞったところを、自由に塗ります</small></span></button>
-    <button type="button" class="mp-it pn-it" data-pt="bucket"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="hl" x="4.5" y="1.2" width="15" height="5.2" rx="2.6"/><rect class="hl" x="9.2" y="1.2" width="5.6" height="21.6" rx="2.8"/><rect class="hl" x="6.2" y="8" width="11.6" height="5" rx="2.5" transform="rotate(25 12 10.5)"/><path d="M7.8 3.8h8.4"/><path d="M12 3.8v17.4"/><path d="M8.9 9l6.4 2.9"/></svg></span><span class="pn-tx"><b>記号を塗る</b><small>編み目記号を、タップで塗ります</small></span></button>
+    <button type="button" class="mp-it pn-it" data-pt="pen"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 .3)"><path d="M5 15.5 15.5 5l3.5 3.5L8.5 19 4.5 19.5z"/><path d="M13.5 7l3.5 3.5"/></g></svg></span><span class="pn-tx"><b>自由に塗る</b><small>なぞって塗ります</small></span></button>
+    <button type="button" class="mp-it pn-it" data-pt="bucket"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="hl" x="4.5" y="1.2" width="15" height="5.2" rx="2.6"/><rect class="hl" x="9.2" y="1.2" width="5.6" height="21.6" rx="2.8"/><rect class="hl" x="6.2" y="8" width="11.6" height="5" rx="2.5" transform="rotate(25 12 10.5)"/><path d="M7.8 3.8h8.4"/><path d="M12 3.8v17.4"/><path d="M8.9 9l6.4 2.9"/></svg></span><span class="pn-tx"><b>記号を塗る</b><small>タップで塗ります。デジタル編み図向き。塗りにくい時は、「自由に塗る」で塗ってください</small></span></button>
     <button type="button" class="mp-it pn-it" data-pt="cellp"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="hl" x="3.5" y="14.8" width="17" height="5.7" rx="1.2"/><rect class="hl" x="9.2" y="9.2" width="11.3" height="5.6"/><rect x="3.5" y="3.5" width="17" height="17" rx="1.6"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg></span><span class="pn-tx"><b>マス目を塗る</b><small>「マス目を数える」が「入」のとき、マスをタップして、そこまでの段を塗ります</small></span></button>
     <button type="button" class="mp-it pn-it" data-pt="restore"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0c0-4.1 6-10.3 6-10.3z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></span><span class="pn-tx"><b>復元マーカー</b><small>白黒・うすくした編み図を、直線でなぞった所だけ、もとの色にもどします（「マス目を数える」が「入」のとき）</small></span></button>
   </div>
@@ -3457,10 +3447,15 @@
   function rotateChart(dir) {                      // dir：1＝右に45度／-1＝左に45度
     if (!img || !chartId) return;
     var k0 = rotK, k1 = ((k0 + dir) % 8 + 8) % 8, base = rotBase || img, bw = base.naturalWidth, bh = base.naturalHeight, d1 = rotDims(bw, bh, k1);
+    var stp = 1;
+    if (Math.ceil(d1[0]) * Math.ceil(d1[1]) > 16000000 && k1 % 2 === 1) {       // 2026.12.22 大きい写真は、45度に回すと、余白がふえて、大きすぎる → 90度（大きさが、ふえない）まで、すすめる
+      var k2 = ((k0 + 2 * dir) % 8 + 8) % 8, d2 = rotDims(bw, bh, k2);
+      if (Math.ceil(d2[0]) * Math.ceil(d2[1]) <= 16000000) { k1 = k2; d1 = d2; stp = 2; showNote('画像が大きいので、90度ずつ回します'); }
+    }
     if (Math.ceil(d1[0]) * Math.ceil(d1[1]) > 16000000) { showNote('画像が大きすぎて、この向きには、回せません'); return; }
     var nimg; try { nimg = rotateImage(base, k1); } catch (er) { showNote('回せませんでした'); return; }
     cancelPaint(); mode = 'idle'; pts.clear(); editing = null; selStroke = null; grp = null; cancelLasso(); hideGridSheet(); clearSel();
-    var d0 = rotDims(bw, bh, k0), C0 = [d0[0] / 2, d0[1] / 2], C1 = [d1[0] / 2, d1[1] / 2], th = dir * Math.PI / 4, hadHist = hist.length > 0 || redoH.length > 0;
+    var d0 = rotDims(bw, bh, k0), C0 = [d0[0] / 2, d0[1] / 2], C1 = [d1[0] / 2, d1[1] / 2], th = dir * stp * Math.PI / 4, hadHist = hist.length > 0 || redoH.length > 0;
     var sc = [offsetX + C0[0] * scale, offsetY + C0[1] * scale];                      // いま見ている中心の位置は、動かさない
     var oldImg = img; if (k0 === 0) rotBase = oldImg;
     img = k1 ? nimg : base; rotK = k1; if (!k1) rotBase = null;
@@ -3794,7 +3789,6 @@
   });
   syncViewBtn();
   $('file-open-btn').addEventListener('click', function () { closeMenu(); pick(); });      // 操作エリアのフォルダのマーク：画像を選び直す。変更の確認は、ファイルを選んだあとに出る
-  $('file-pick').addEventListener('click', function () { closeMenu(); pick(); });
   $('flip-chart-btn').addEventListener('click', function () {       // 反転する前に、確認ウィンドウ
     if (!img || !chartId) return;
     showModal(flipped ? '編み図を、もとの向きにもどしますか？\n（塗りも左右が入れ替わります）' : '編み図を左右反転しますか？\n（塗りも左右が入れ替わります）', flipped ? 'もどす' : '反転する', flipChart);
@@ -3811,7 +3805,7 @@
     return head + '…' + tail + ext;
   }
   function syncFileSlot() {                         // メニューの枠（点線）：画像がない間は「開く」ボタン、開いたあとは、同じ枠の中に、ファイル名と✕（閉じる）
-    $('file-pick').hidden = !!img; $('file-has').hidden = !img;                    // 枠は、いつも出す：画像がない間は「開く」／開いている間は「ファイル名＋✕」
+    $('file-has').hidden = true;                    // 2026.12.22 メニューの中からは、編み図を開かない・選び直さない（閉じるとき、まちがえて押すため）。点線の枠は、使い方ガイド（PDF）へのリンク。                    // 枠は、いつも出す：画像がない間は「開く」／開いている間は「ファイル名＋✕」
     var fn = $('file-name'); fn.textContent = shortName(chartName, 11.5); $('file-has').title = chartName + '（押すと、編み図を選び直せます）'; $('file-has').setAttribute('aria-label', '編み図を選び直す（いまのファイル：' + chartName + '）');       // ✕の分を引いた、枠の中に収まる長さ
     $('export-btn').hidden = false;                 // 「画像で保存」は、いつも出す（場所が動かないように。画像がない間は、白抜き）
     syncNoImage();
@@ -3828,8 +3822,7 @@
     if (typeof moreImg === 'function') moreImg();
   }
   $('file-x').addEventListener('click', function (e) { e.stopPropagation(); $('file-close').click(); });       // メニューの✕：操作盤の✕と同じ（編み図を閉じる・確認つき）
-  $('file-has').addEventListener('click', function () { pick(); });                                          // 枠（ファイル名）を押す：編み図を選び直す（選ぶと、「編み図を変更しますか？」の確認が出る）
-  $('file-has').addEventListener('keydown', function (e) { if (e.target === this && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(); } });
+  // （2026.12.22 メニューの枠からの、選び直しは、やめた）                                          // 枠（ファイル名）を押す：編み図を選び直す（選ぶと、「編み図を変更しますか？」の確認が出る）
   function pick() { fileInput.click(); }
   fileInput.addEventListener('change', function () {
     var f = fileInput.files && fileInput.files[0];
@@ -5418,12 +5411,12 @@
     if (st.k !== 'p' || st.p.length < 10) return false;
     var p = st.p, n = p.length, L = 0, i, b = strokeBox(st), w = b.maxX - b.minX, h = b.maxY - b.minY;
     for (i = 1; i < n; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    if (Math.max(w, h) < 12 || Math.min(w, h) < 0.1 * Math.max(w, h)) return false;       // 小さすぎる・ひらたすぎる（行って戻っただけ）は、輪っかではない
+    if (Math.max(w, h) < 12 || Math.min(w, h) < 0.25 * Math.max(w, h)) return false;       // 小さすぎる・ひらたすぎる（行って戻っただけ）は、輪っかではない
     if (Math.min(w, h) < 3 * st.w) return false;                                           // ペンの太さにくらべて小さい（中がほとんど残らない）輪っかは、塗る意味がないので、出さない
     if (L > 3.5 * (w + h)) return false;                                                   // 行ったり来たりして、すでに塗りつぶした線（ぐるぐる塗り）は、輪っかではない
-    if (Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) > 0.2 * L) return false;   // 描き終わりが、はじめから遠い（開いている）
+    if (Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) > 0.1 * L) return false;   // 描き終わりが、はじめから遠い（開いている）。2026.12.23 ほぼ円の時だけ、出す（0.2→0.1。鋭いカーブ・U字・半円では、出さない）
     var A = 0; for (i = 0; i < n; i++) { var q = p[(i + 1) % n]; A += p[i][0] * q[1] - q[0] * p[i][1]; }
-    return Math.abs(A) / 2 >= 0.15 * w * h;                                                  // 囲んだ面積が、ある程度ある
+    return Math.abs(A) / 2 >= 0.4 * w * h;                                                  // 囲んだ面積が、ある程度ある
   }
   var fillPop = $('fill-pop'), fillPopTimer = null, fillTarget = null;
   function hideFillPop() { clearTimeout(fillPopTimer); if (fillPop) fillPop.hidden = true; fillTarget = null; }
@@ -5525,6 +5518,10 @@
         var rg = ringFromMask(B, gw, gh, st0, k, PAD, bx0, by0); if (rg && rg.length >= 3) rings.push(rg);
       });
       if (!rings.length) return;
+      var Ls = 0, per = 0, near = false;       // 2026.12.22 ほぼ囲んだ時だけ：いま描いた線の長さが、囲んだ形のふちの長さの65%以上のとき（半円・弧を、となりの線とならべて描いただけでは、出さない）
+      for (it = 1; it < st.p.length; it++) Ls += Math.hypot(st.p[it][0] - st.p[it - 1][0], st.p[it][1] - st.p[it - 1][1]);
+      rings.forEach(function (rg0) { var pp = 0, j0; for (j0 = 0; j0 < rg0.length; j0++) { var qa = rg0[j0], qb = rg0[(j0 + 1) % rg0.length]; pp += Math.hypot(qb[0] - qa[0], qb[1] - qa[1]); } if (Ls >= 0.8 * pp) near = true; });
+      if (!near) return;
       showFillPop({ region: true, rings: rings, items: items, c: st.c, a: st.a, p: [st.p[st.p.length - 1]] });
     } catch (err) {}
   }
@@ -5752,9 +5749,7 @@
     }
     var bnd = Math.max(2, Math.min(4, Math.ceil(w0 / 2) + 1));       // 軸のまわりに印をつける幅：線の太さに合わせる（線が集まる根もとで、となりの線を、巻きこまない）
     for (t = tA; t <= tB; t++) for (dd = jn[t] ? -1 : -bnd; dd <= (jn[t] ? 1 : bnd); dd++) { px = Math.round(ax.cx + ux * t + vx * dd); py = Math.round(ax.cy + uy * t + vy * dd); if (px >= 0 && py >= 0 && px < gw && py < gh && W[py * gw + px]) mark[py * gw + px] = 1; }
-    for (t = -ax.rb; t <= ax.ra + 3; t += 2) {            // 軸に、まっすぐ交わる線（よこ棒・しるし）をひろう
-      if (jn[t]) continue;
-      ox2 = ax.cx + ux * t; oy2 = ax.cy + uy * t;
+    var barAt = function (ox2, oy2, vx, vy) {       // 1点から、左右へ、まっすぐ交わる線（よこ棒・しるし）をひろう
       for (sg = -1; sg <= 1; sg += 2) {
         gp = 0; last = 0; var prevHit = false, skipTo = -1;
         for (s = 3; s <= pcap; s++) {
@@ -5770,14 +5765,54 @@
           if (hit1) { gp = 0; last = s; put(ex, ey); } else if (++gp > 2) break;
         }
       }
+    };
+    for (t = -ax.rb; t <= ax.ra + 3; t += 2) {            // 軸に、まっすぐ交わる線（よこ棒・しるし）をひろう
+      if (jn[t]) continue;
+      barAt(ax.cx + ux * t, ax.cy + uy * t, vx, vy);
     }
+    (function curveExt() {       // 2026.12.22 曲がった長編み（花びらのような、ふくらんだ線）：まっすぐな軸は、曲がりの手前までしか届かない。→ 軸のはしから、線のつづきを、なめらかにたどって、塗り足す（交わる所・輪・となりの記号に入る手前で止める。長さは、軸の2倍まで）
+      var sgn, stp = Math.max(3, Math.round(0.6 * (thLine || 3))), lim = Math.round(2 * ax.total), hiX = w0 * 2.2 + 2, runMax = w0 * 3 + 5;
+      var hitW = function (x, y) { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < gw && y < gh && W[y * gw + x] === 1; };
+      for (sgn = -1; sgn <= 1; sgn += 2) {
+        var px0 = ax.cx + ux * sgn * (sgn > 0 ? ax.ra : ax.rb), py0 = ax.cy + uy * sgn * (sgn > 0 ? ax.ra : ax.rb), dX = ux * sgn, dY = uy * sgn, travelled = 0, hiRun = 0, pend = [], gapN = 0, ok;
+        (function snapStart() {       // 軸のはしが、曲がった線から、少しはなれている時：前がわの、いちばん近い線の上に、はじまりを寄せる
+          if (hitW(px0, py0)) return;
+          var R = Math.round(2.5 * (thLine || 3)), bd2 = 1e9, bx2 = null, by2 = null, oy, ox;
+          for (oy = -R; oy <= R; oy++) for (ox = -R; ox <= R; ox++) { if (ox * ox + oy * oy < bd2 && (ox * dX + oy * dY) >= -1 && hitW(px0 + ox, py0 + oy)) { bd2 = ox * ox + oy * oy; bx2 = px0 + ox; by2 = py0 + oy; } }
+          if (bx2 !== null) { px0 = bx2; py0 = by2; }
+        })();
+        while (travelled < lim) {
+          var best = null, ph, cand, qx, qy, ang0 = Math.atan2(dY, dX);
+          for (ph = 0; ph <= 7 && !best; ph++) for (cand = (ph === 0 ? 1 : -1); cand <= 1; cand += 2) {
+            var an = ang0 + cand * ph * 0.17; qx = px0 + Math.cos(an) * stp; qy = py0 + Math.sin(an) * stp;
+            if (hitW(qx, qy)) { best = [qx, qy]; break; }
+            if (ph === 0) break;
+          }
+          if (!best) { if (++gapN > 1) break; px0 += dX * stp; py0 += dY * stp; travelled += stp; continue; }
+          gapN = 0;
+          var nxv = -(best[1] - py0), nyv = best[0] - px0, nl = Math.sqrt(nxv * nxv + nyv * nyv) || 1; nxv /= nl; nyv /= nl;       // 進む向きに、直角な向き
+          var cs = 0, cn = 0, o2;       // その場所の、線の太さ（直角に、どこまで線がつづくか）と、まん中
+          var lo = 0, hi = 0; for (o2 = 1; o2 <= 20 && hitW(best[0] + nxv * o2, best[1] + nyv * o2); o2++) hi = o2; for (o2 = 1; o2 <= 20 && hitW(best[0] - nxv * o2, best[1] - nyv * o2); o2++) lo = o2;
+          var wq = hi + lo + 1;
+          if (wq > hiX) { hiRun += stp; if (hiRun > runMax) break; } else { hiRun = 0; if (wq <= w0 * 2 + 2) { best = [best[0] + nxv * (hi - lo) / 2, best[1] + nyv * (hi - lo) / 2]; } }
+          var bxr = Math.round(best[0]), byr = Math.round(best[1]);
+          if ((lpm && bxr >= 0 && byr >= 0 && bxr < gw && byr < gh && lpm[byr * gw + bxr]) || (hmX && bxr >= 0 && byr >= 0 && bxr < gw && byr < gh && hmX[byr * gw + bxr])) break;       // 鎖編みの輪に入ったら、止める
+          var ndx = best[0] - px0, ndy = best[1] - py0, nd = Math.sqrt(ndx * ndx + ndy * ndy) || 1;
+          dX = 0.5 * dX + 0.5 * ndx / nd; dY = 0.5 * dY + 0.5 * ndy / nd; var dl = Math.sqrt(dX * dX + dY * dY) || 1; dX /= dl; dY /= dl;
+          var seg = [], u2; ok = true;
+          for (u2 = 1; u2 <= nd; u2++) { var tx = px0 + ndx * u2 / nd, ty = py0 + ndy * u2 / nd, d3; for (d3 = -bnd; d3 <= bnd; d3++) { var mx = Math.round(tx + nxv * d3), my = Math.round(ty + nyv * d3); if (mx >= 0 && my >= 0 && mx < gw && my < gh && W[my * gw + mx]) seg.push(my * gw + mx); } }
+          if (wq > hiX) { for (u2 = 0; u2 < seg.length; u2++) pend.push(seg[u2]); } else { for (u2 = 0; u2 < pend.length; u2++) mark[pend[u2]] = 1; pend = []; for (u2 = 0; u2 < seg.length; u2++) mark[seg[u2]] = 1; if (wq <= hiX) { barAt(best[0], best[1], nxv, nyv); } }
+          px0 = best[0]; py0 = best[1]; travelled += nd;
+        }
+      }
+    })();
     mark[seed] = 1;
     return mark;
   }
   function bucketLine(W, gw, gh, sx, sy, x0, y0, NW, NH) {       // タップした線とつながっている線を、ひとまとまりとして、そのまわりを、ふくらませて塗る
     var n = gw * gh, seed = -1, bestD = 1e9, dx, dy, nx, ny, i, x, y;
     for (dy = -4; dy <= 4; dy++) for (dx = -4; dx <= 4; dx++) { nx = sx + dx; ny = sy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh || !W[ny * gw + nx]) continue; if (dx * dx + dy * dy < bestD) { bestD = dx * dx + dy * dy; seed = ny * gw + nx; } }
-    if (seed < 0) { showNote('線が見つかりません。線の、すぐ上をタップしてね'); return; }
+    if (seed < 0) { showNote('線が見つかりません。線の、すぐ上をタップしてね\n（手書き・写真の図は、直線・四角・ペンがおすすめ）'); return; }
     var nearR = PEN.bkR === 1 ? Math.max(26, Math.round(0.035 * Math.max(NW, NH))) : PEN.bkR === 2 ? Math.max(60, Math.round(0.08 * Math.max(NW, NH))) : 0, trunc = false;       // 近く／広め：タップした所から、この距離までの線だけ塗る
     var axMark = PEN.bkR === 1 ? axisMark(W, gw, gh, NW, NH, seed, nearR, bkTh) : null;       // 狭く：長い線が見つかれば、その1本だけ       // 狭く：長い線が見つかれば、その1本だけ
     if (axMark) {       // 2026.12.15 点だけが塗られる不具合：長編みの根もと（線が集まる所）は、軸の印が細い帯。タップに一番近い線の点が、帯のはしからはずれて、まわりに、印がないと、広がれず、点になっていた。→ まわりに印がなければ、いちばん近い印の点に、置きかえる（近くに印がなければ、軸ではないとして、ふつうの塗り方に）
@@ -5867,7 +5902,8 @@
     var bw = maxX - minX + 1, bh = maxY - minY + 1;
     for (y = minY; y <= maxY; y++) for (x = minX; x <= maxX; x++) { i = y * gw + x; if (L[i] && ((x === 0 || !L[i - 1]) || (x === gw - 1 || !L[i + 1]) || (y === 0 || !L[i - gw]) || (y === gh - 1 || !L[i + gw]))) edge++; }
     var th = Math.max(1, 2 * cnt / Math.max(1, edge)), fr = cnt / (bw * bh), solid = fr > 0.45 && Math.min(bw, bh) > 6;
-    var r = solid ? Math.max(2, Math.min(27, Math.round(0.19 * Math.min(bw, bh)))) : Math.max(3, Math.min(31, Math.round(1.85 * th)));       // 2026.12.08 ふくらみを、約12%広げた（0.17→0.19・1.65→1.85）       // 線：太さから決める／黒くつぶれた記号（引き抜き編みなど）：同じ形の、一回り大きい塗り
+    var thL = solid ? 0 : lineThick(W, gw, gh, seed % gw, Math.floor(seed / gw));       // 2026.12.23 厚みは、線そのものの太さで決める。ななめの線は、ふちがギザギザで、太さが細く出て、まっすぐな線は、太く出て、真ん中の1本だけ、厚くなっていた。どの向きの線も、同じ厚みになる
+    var r = solid ? Math.max(2, Math.min(27, Math.round(0.19 * Math.min(bw, bh)))) : thL ? Math.max(3, Math.min(31, Math.round(1.55 * thL))) : Math.max(3, Math.min(31, Math.round(1.85 * th)));
     var cw = bw + 2 * r + 2, ch = bh + 2 * r + 2, B = new Uint8Array(cw * ch), M0 = new Uint8Array(cw * ch), st0 = -1;
     for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) if (L[(minY + y) * gw + minX + x]) M0[(y + r + 1) * cw + x + r + 1] = 1;
     var D2 = edt2(M0, cw, ch), rr2 = (r + 0.5) * (r + 0.5);
@@ -6037,7 +6073,7 @@
   function bucketFill(ix, iy, drag) {                // drag：なぞって塗っている間の情報（案内は出さない・線の上は塗らない・記録は、最後にまとめて1回）
     if (!img) return;
     if (isCellChart()) { if (!drag) showNote('マス目の編み図では「記号を塗る」は使えません。マス目に合わせて塗る場合は直線・四角がおすすめです'); return; }       // 色つきのマスの編み図：記号がなく、うまく塗れないので、使えなくした（2026.12.11）
-    var say = function (m) { if (drag) return; showNote((gridOn && grid && m !== 'この画像では、使えません' && gridInside([ix, iy])) ? 'マス目は、直線・四角で塗れます' : m); };       // マス目モードの、マスの中で塗れなかった時は、直線・四角へ案内
+    var say = function (m) { if (drag) return; showNote((gridOn && grid && m !== 'この画像では、使えません' && gridInside([ix, iy])) ? 'マス目は、直線・四角で塗れます' : (m === 'この画像では、使えません' ? m : m + '\n（手書き・写真の図は、直線・四角・ペンがおすすめ）')); };       // 2026.12.21 塗れなかった時は、手書き・写真向きの道具も案内       // マス目モードの、マスの中で塗れなかった時は、直線・四角へ案内
     var NW = img.naturalWidth, NH = img.naturalHeight; if (ix < 0 || iy < 0 || ix >= NW || iy >= NH) return;
     var ch0 = drag && drag.cache, x0, y0, x1, y1, gw, gh, W, W2, n, i, x, y;
     if (ch0 && (ch0.x0 === 0 || ix - ch0.x0 >= 250) && (ch0.x1 >= NW || ch0.x1 - ix >= 250) && (ch0.y0 === 0 || iy - ch0.y0 >= 250) && (ch0.y1 >= NH || ch0.y1 - iy >= 250)) { x0 = ch0.x0; y0 = ch0.y0; x1 = ch0.x1; y1 = ch0.y1; gw = ch0.gw; gh = ch0.gh; W = ch0.W; W2 = ch0.W2; n = gw * gh; }       // なぞっている間は、同じ範囲の下ごしらえを、使いまわす
@@ -6123,7 +6159,7 @@
     }
     if (leak) { if (PEN.bkR !== 1 && snapLine(28)) return;       // 「近く」の時は、線のすぐ近く（上の14px）だけ。遠くは、塗らない
        say('編み目記号をタップしてください'); return; }
-    if (cnt < 6) { say('せまくて、塗れません'); return; }
+    if (cnt < 6) { if (!drag && snapLine(22)) return; say('せまくて、塗れません'); return; }       // 2026.12.21 線のすぐ横の、せまいすき間をタップした時は、近くの線を塗る
     var thL = (isGridChart() || gridLikeAt(W, gw, gh, sx, sy, 150)) ? 0 : lineThick(W, gw, gh, sx, sy);       // マス目の編み図は、1マスを塗るので、この判定は、しない
     if (thL) {       // 記号と記号の間の、広い空きは、塗らない（塗り絵のように、広く塗れてしまうのを、ふせぐ）。記号の中の、せまい囲みだけ塗る
       var rEdge = 0; for (y = 1; y < gh - 1; y++) for (x = 1; x < gw - 1; x++) { i = y * gw + x; if (R[i] && (!R[i - 1] || !R[i + 1] || !R[i - gw] || !R[i + gw])) rEdge++; }
@@ -6768,7 +6804,7 @@
     var sn = Math.abs(b[1] - a[1]) / d, cs = Math.abs(b[0] - a[0]) / d;       // 線の向き（sinθ・cosθ）
     return { minX: B.minX - st.w * sn / 2, maxX: B.maxX + st.w * sn / 2, minY: B.minY - st.w * cs / 2, maxY: B.maxY + st.w * cs / 2 };
   }
-  function dupSel(dir) {                            // 複製を、元の線の枠の、すぐ左・右・上・下（'l' 'r' 't' 'b'）に、ぴったり並べて置く（マス目の時は、となりのマス。半円の左右は、足が重なる位置）
+  function dupSel(dir, quiet) {                            // 複製を、元の線の枠の、すぐ左・右・上・下（'l' 'r' 't' 'b'）に、ぴったり並べて置く（マス目の時は、となりのマス。半円の左右は、足が重なる位置）
     if ((!selStroke && !grp) || !img) return;
     var items = grp ? grp.items : [selStroke], F = grp ? groupFrame() : frameOf(selStroke), horiz = dir === 'l' || dir === 'r', sgn = (dir === 'l' || dir === 't') ? -1 : 1, dx = 0, dy = 0;
     var allD = cutPartners(items), ctWhole = allD.length > items.length;       // 切り抜きの穴を選んだとき：穴の持ち主の図形ぜんぶの枠で、並べる（穴だけの枠だと、重なる）
@@ -6780,7 +6816,7 @@
       if (av) { dx = av[0]; dy = av[1]; }
       else { var FD = (grp || ctWhole) ? F : dupFrame(selStroke); if (horiz) dx = sgn * (FD.maxX - FD.minX); else dy = sgn * (FD.maxY - FD.minY); }
     }
-    if (F.minX + dx < 0 || F.maxX + dx > img.naturalWidth || F.minY + dy < 0 || F.maxY + dy > img.naturalHeight) { showNote('編み図の外になるので、置けません'); return; }
+    if (F.minX + dx < 0 || F.maxX + dx > img.naturalWidth || F.minY + dy < 0 || F.maxY + dy > img.naturalHeight) { if (!quiet) showNote('編み図の外になるので、置けません'); return false; }
     var viaGs = gridDup && !!grid.fld, mvS = function (q) { if (viaGs) { var u = gTo(q); return gFrom([u[0] + dx, u[1] + dy]); } return [q[0] + dx, q[1] + dy]; };       // 傾き・曲がりのあるマス目は、マスの並びに沿って、ずらす
     var before = strokes.slice(), gm = {}, cpsAll = allD.map(function (o) {
       var c = cloneStroke(o, o.p.map(mvS));
@@ -6789,13 +6825,12 @@
     }), cps = items.map(function (o) { return cpsAll[allD.indexOf(o)]; });       // cps＝選んでいたものの複製／cpsAll＝穴の持ち主の図形も入れた全部
     remapCtWhole(cpsAll); cpsAll.forEach(function (c) { strokes.push(c); }); commit(before); ringPrev = items;       // 円に並べる用：複製のもと
     if (grp) { grp.items = cps; grp.gid = cps[0].gid || null; grp.poly = grp.poly.map(mvS); } else selStroke = cps[0];
-    requestDraw(false);
+    requestDraw(false); return true;
   }
   $('sel-dup').addEventListener('click', function () {       // 「複製」：矢印を出す／しまう（押した側に、複製を置く）
     if (!selStroke && !grp) return;
-    if (flipMode && arrowKind === 'dup') flipMode = false;
-    else { flipMode = true; arrowKind = 'dup'; }
-    requestDraw(false);
+    flipMode = false; $('sel-flip').classList.remove('on'); $('sel-dup').classList.remove('on');       // 2026.12.21 押したら、矢印なしで、すぐ左に置く（左が編み図の外なら、右に置く）。続けて押すと、左へ、どんどん並ぶ
+    if (!dupSel('l', true)) dupSel('r');
   });
   function flipSel(dir) {                           // 反転したコピーを、元の線の枠の、すぐ左・右・上・下（'l' 'r' 't' 'b'）に、ぴったり並べて置く（元の線は、そのまま）
     if ((!selStroke && !grp) || !img) return;
@@ -6811,13 +6846,16 @@
     else { var allF = cutPartners([o]), cpsF = allF.map(function (x) { var c = mir(x); if (x === o) delete c.gid; return c; }), cp = cpsF[allF.indexOf(o)]; remapCtWhole(cpsF); cpsF.forEach(function (c) { strokes.push(c); }); commit(before); selStroke = cp; }
     requestDraw(false);
   }
+  var arrowTimer = null;
+  function armArrows() { clearTimeout(arrowTimer); if (!flipMode) return; arrowTimer = setTimeout(function () { if (flipMode) { flipMode = false; $('sel-flip').classList.remove('on'); $('sel-dup').classList.remove('on'); requestDraw(false); } }, 6000); }       // 矢印は、6秒、何も押さなければ、自動でしまう（押すたびに、数えなおす）
   $('sel-flip').addEventListener('click', function () {      // 「反転」：矢印を出す／しまう
     if (!selStroke && !grp) return;
     if (flipMode && arrowKind === 'flip') flipMode = false; else { flipMode = true; arrowKind = 'flip'; }
-    requestDraw(false);
+    armArrows(); requestDraw(false);
   });
   selArrows.addEventListener('click', function (e) {
     var bt2 = e.target.closest('.sel-arrow');
+    armArrows();
     if (bt2 && !bt2.disabled) { if (arrowKind === 'dup') dupSel(bt2.getAttribute('data-d')); else flipSel(bt2.getAttribute('data-d')); }
   });
   $('sel-del').addEventListener('click', function () {
@@ -7270,7 +7308,7 @@
     if (cur.arch) archFromBox(cur, cur.a0, cur.a0);
     requestDraw(false);
   }
-  var regionCand = null;
+  var regionCand = null, regionTimer = null;
   function ringDefW(st) {                            // 2026.12.08 枠線（ふちだけ）にした時の、ふちの太さの初期値：まんなかの8割が穴・外側の2割がふち（ふち＝大きさの約1割ずつ）。細かい調整は、つまみで
     var b = strokeBox(st), bw = b.maxX - b.minX, bh = b.maxY - b.minY, w = 0.1 * Math.min(bw, bh);
     if (st.k === 'f' && st.tri && st.p.length === 3) {       // 三角形：内側の円（内接円）の半径の3割ぶん、内に入った形（見た目が、四角・円と同じくらいの太さになるように）
@@ -7316,7 +7354,7 @@
     } else if (!cur && (PEN.tool === 'bucket' || PEN.tool === 'cellp')) {       // 記号を塗る／マス目を塗る：ちょんと触れた時だけ
       if (bucketDrag && bucketDrag.count > 0) { bkGridNote(); if (bucketDrag.count > 1) { var bgid = newGid(); strokes.slice(bucketDrag.before.length).forEach(function (o) { o.gid = bgid; }); } commit(bucketDrag.before); }       // 1回のなぞりで塗った分は、1つのグループ（直線と同じように、どれかをさわると、まとめて選べる・動かせる・複製できる）       // なぞって塗った分は、「もどす」1回で、まとめて消える
       else if (maxMove < ((lastPt && lastPt.pointerType === 'touch') ? 12 : (lastPt && lastPt.pointerType === 'pen') ? 24 : 6) && (Date.now() - strokeT0) < 1500) {       // 2026.12.08 ペンシルは、少し動いても（24pxまで）、何も塗れなかった時は、「ちょん触れ」として、触れ始めた所を塗る
-        var tap0 = selectAt(startPt[0], startPt[1], TAP_SELECT);       // もう塗ってある所を、ちょんと触れたら、塗り直さずに、その塗りを選ぶ（ほかの描く道具と同じ。なぞって塗った分は、グループごと選ぶ）
+        var tap0 = (PEN.tool === 'bucket' && !selWasEngaged) ? null : selectAt(startPt[0], startPt[1], TAP_SELECT);       // 2026.12.23 記号を塗るは、塗ってある所をタップしても、選ばない（塗り足したい時に、じゃまなため。選ぶのは「選択」の道具で。選んでいる線があるときの、1回のタップは、いままでどおり）。マス目を塗るは、いままでどおり
         if (!tap0 && selWasEngaged) { clearSel(); }       // 2026.12.08 選んでいる線がある時の、何もない所へのちょん触れは、選択を外すだけ（塗らない）
         else if (tap0) { var tg3 = tap0.gid ? groupSel(tap0) : null; endAttrSession(); if (tg3) { grp = tg3; selStroke = null; selEngaged = false; } else { grp = null; selStroke = tap0; selEngaged = true; } requestDraw(false); }
         else if (PEN.tool === 'cellp') cellpTap((startPt[0] - offsetX) / scale, (startPt[1] - offsetY) / scale);
@@ -7398,7 +7436,11 @@
       if (!tiny) { var mset2 = myExtra(cur); cur = penFitCells(cur); ringNew(cur); var before = strokes.slice(); strokes.push(cur); mset2.forEach(function (c3) { ringNew(c3); strokes.push(c3); }); if (wasDia && PEN.tool === 'my') myTagPlaced([cur].concat(mset2), PEN.myId); commit(before); if ((PEN.tool === 'pen' || PEN.tool === 'line') && (cur.k === 'p' || cur.k === 'l')) regionCand = cur; appendHint = cur; appendVer = ver; if (mset2.length) mySelGroup([cur].concat(mset2)); else if (cur.k === 'r' || cur.k === 'l' || cur.k === 'e' || cur.tri || cur.fan || wasDia || wasArch) { selStroke = cur; selEngaged = false; }
         else if (PEN.tool === 'pen' && isClosedLoop(cur) && Math.max(strokeBox(cur).maxX - strokeBox(cur).minX, strokeBox(cur).maxY - strokeBox(cur).minY) * scale >= 40) showFillPop(cur); }
     }
-    if (regionCand && strokes.indexOf(regionCand) >= 0 && !fillTarget) detectRegionFill(regionCand);       // 細切れの線でも、つながって囲んだら、塗れる
+    if (regionCand && strokes.indexOf(regionCand) >= 0 && !fillTarget) {       // 細切れの線でも、つながって囲んだら、塗れる
+      // 2026.12.23 囲みの調べは、重い（隣の線とふれていると、画像の絵を描いて調べる）。線を離した、その場では、やらない。次の線を、すぐ描き始めた時に、じゃまをしないよう、手が止まって0.4秒後に、やる
+      var rc = regionCand; clearTimeout(regionTimer);
+      regionTimer = setTimeout(function () { if (painting) { return; } if (strokes.indexOf(rc) >= 0 && !fillTarget) detectRegionFill(rc); }, 400);
+    }
     regionCand = null;
     clearTimeout(holdTimer); held = false; cur = null; painting = false; pid = null; selWasEngaged = false; resetSnap(); syncBtns(); requestDraw(false);
   }
@@ -7422,7 +7464,7 @@
     var isPen = e.pointerType === 'pen';
     if (painting && penStroke && !isPen) { dbg('  x pen-busy'); return; }     // ペンで塗っている間は、ほかの指・マウスの動きを無視（手のひらが触れても、動かない）
     if (isPen) {                                     // ペンは、いつでも塗る・選ぶ（指のパン・ピンチの途中でも、ペンを優先）
-      if (painting && penStroke && e.pointerId === pid) { dbg('  x same-id'); return; }       // 同じペンの、二重の知らせは、無視
+      if (painting && penStroke && e.pointerId === pid && !(lastPt && Math.hypot(e.clientX - lastPt.clientX, e.clientY - lastPt.clientY) > 8)) { dbg('  x same-id'); return; }       // 同じペンの、二重の知らせは、無視（2026.12.23 ただし、前の線の位置から離れた所への「触れた」は、前の線の「離した」の見落とし。新しい線として、始める）
       if (painting) finishPaint();                                     // 前の線の「離した」を、見落としていた時も、ここで確定して、新しい線を始める（これがないと、次の線が、書けなくなる）
       if (mode === 'edit') cancelEdit();
       if (mode === 'lasso') cancelLasso();
@@ -7473,7 +7515,15 @@
       if (maxMove > 6 && (selStroke || grp)) clearSel();            // 指で、動かして塗り始めた：選択を外す（ピンチかもしれない間は、残してある）
       if (held && maxMove > 6) release();          // 少し動いたら、1本指で塗っているとみなして、塗り始める
       var i;
-      if (PEN.tool === 'bucket' && maxMove > 6 && !held) bucketMove(list);
+      if (PEN.tool === 'bucket' && maxMove > 6 && !held) {
+        if (bucketDrag && !cur) { if (!bucketDrag.path) bucketDrag.path = [toImg({ clientX: startPt[0], clientY: startPt[1] })]; for (i = 0; i < list.length; i++) bucketDrag.path.push(toImg(list[i])); }
+        bucketMove(list);
+        if (bucketDrag && !cur && bucketDrag.count === 0 && maxMove > 30 && bucketDrag.path && bucketDrag.path.length > 1) {       // 2026.12.23 なぞっても、塗れる記号がなかった：なぞった跡を、そのまま塗る（「自由に塗る」と同じ）。タップで塗れない時の、ストレスを減らす
+          cur = { k: 'p', c: PEN.color, a: PEN.alpha, w: PEN.width / scale, p: bucketDrag.path.slice() };
+          if (PEN.cap === 'c' || PEN.cap === 'f') cur.cap = PEN.cap; cur.w0 = cur.w;
+          bucketDrag = null;
+        }
+      }
       if (PEN.tool === 'erase') { if (!held) { for (i = 0; i < list.length; i++) eraseAt(list[i]); } eraserPos = [e.clientX, e.clientY]; }
       else if (cur && (cur.cshape || cur.fan || cur.dia || cur.half || cur.hex || cur.lens || cur.my)) setEnd(e);
       else if (cur && (cur.k !== 'p' || cur.arch) && !cur.fh) setEnd(e);
