@@ -1315,7 +1315,7 @@
           <li><b>選択</b>：線をタップ、または囲んで選びます。動かす・複製・色の変更・削除ができます。何もない所をタップすると、選ぶのをやめます。</li>
           <li><b>消しゴム</b>：触れた所を消します。</li>
           <li><b>切り抜きの設定</b>：「切り抜き」を、もう一度押すと、スイッチが出ます。</li>
-          <li><b>複製</b>：塗った模様を「選択」→ 複製ボタン → <b>平編み</b>（隣の模様をタップ）、<b>円</b>（中心のあたりをタップ）、<b>好きな所</b>（置きたい所をタップ）。平編みと円は「1つ置く」か「全部置く」で続けて置けます。</li>
+          <li><b>複製</b>：塗った模様を「選択」→ 複製ボタン → <b>平編み</b>（隣の模様をタップ）、<b>円</b>（中心のあたりをタップ）、<b>好きな所</b>（置きたい所をタップ）。平編みと円は「1つ置く」か「全部置く」で続けて置けます。円の中心がずれた時は、中心の＋を指で動かすか、「円」をもう一度押して選び直します。</li>
           <li><b>その他</b>：白黒・うすく／左右反転・回す／編み目記号を数える・マス目／メモが入っています。</li>
           <li><b>復元マーカー</b>（ペンのカード）：白黒・うすくと、マス目「入」のときに使えます。なぞった所だけ、もとの色にもどります。</li>
           <li>「画像で保存」で、塗った編み図を、画像にして残せます。</li>
@@ -1408,7 +1408,7 @@
       </button>
       <!-- ここまで：共有マーク -->
     </div>
-    <div class="last-updated">最終更新：2026.12.25</div>
+    <div class="last-updated">最終更新：2026.12.26</div>
   </div>
   </div>
   </div>
@@ -1642,7 +1642,7 @@
       cv.width = W; cv.height = H; mkCv.width = W; mkCv.height = H; cache.width = W; cache.height = H; inkCv.width = W; inkCv.height = H; inkCache.width = W; inkCache.height = H;
       dirtyChart = true; cacheKey = '';
     }
-    var rk = (mono || fade) ? (ver + '|' + strokes.length + (cur && cur.rv ? '|' + cur.p.length + ':' + cur.p[cur.p.length - 1] : '')) : ''; if (rk !== revKey) { revKey = rk; dirtyChart = true; }       // なぞった所を、もとの色で見せている間は、塗りが変わるたびに、編み図も描き直す
+    var rk = (mono || fade) ? (ver + '|' + strokes.length + (cur && cur.rv ? '|' + cur.p.join(';') + ':' + cur.w : '')) : ''; if (rk !== revKey) { revKey = rk; dirtyChart = true; }       // なぞった所を、もとの色で見せている間は、塗りが変わるたびに、編み図も描き直す
     if (dirtyChart) { drawChart(dpr); dirtyChart = false; }
     renderMarker(dpr, W, H);
     updateSelUI(); rgDraw(dpr, W, H);
@@ -4212,13 +4212,13 @@
         if (grid.gapI || grid.gapJ) { ci1 = skipGapCell(true, ci1, sc0[0]); cj1 = skipGapCell(false, cj1, sc0[1]); }       // 隙間の中で終わったら、ふつうのマスまで、もどす
         var ax = gX(sc0[0] + 0.5), ay = gY(sc0[1] + 0.5);
         cur.w = cur.w0 || cur.w;
-        if (cj1 === sc0[1] || Math.abs(qg[1] - ay) < Math.abs(qg[0] - ax) * 0.0875) {                       // 横
+        if (cj1 === sc0[1] || (ci1 !== sc0[0] && Math.abs(qg[0] - ax) >= Math.abs(qg[1] - ay))) {       // 横（マス目では、斜めにしない：大きく動かした方へ、まっすぐ）
           if (flat) { cur.p[0] = gFrom([gX(Math.min(sc0[0], ci1)), ay]); cur.p[1] = gFrom([gX(Math.max(sc0[0], ci1) + 1), ay]); cur.w = gY(sc0[1] + 1) - gY(sc0[1]); }
           else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom([gX(ci1 + 0.5), ay]); }
-        } else if (ci1 === sc0[0] || Math.abs(qg[0] - ax) < Math.abs(qg[1] - ay) * 0.0875) {                // 縦
+        } else {                                                                                             // 縦
           if (flat) { cur.p[0] = gFrom([ax, gY(Math.min(sc0[1], cj1))]); cur.p[1] = gFrom([ax, gY(Math.max(sc0[1], cj1) + 1)]); cur.w = gX(sc0[0] + 1) - gX(sc0[0]); }
           else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom([ax, gY(cj1 + 0.5)]); }
-        } else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom(gridCenterPt(qg)); }
+        }
         return;
       }
       var sc = cur.sc || [gCellI(ag[0]), gCellJ(ag[1])], ec = [gCellI(qg[0]), gCellJ(qg[1])];       // 四角・円：始まりのマスと、終わりのマスを、両方ふくむ形に
@@ -6900,13 +6900,13 @@
     var f = rgFit(S, T, a), one = rgCopies(C, f.a, f.off);
     return one.every(function (o) { var p = centerOf(o); return p[0] > 0 && p[1] > 0 && p[0] < img.naturalWidth && p[1] < img.naturalHeight; }) ? { a: a, cps: one } : null;
   }
-  function rgFind(q, known) {
+  function rgFind(q, known, exact) {       // exact：指で決めた中心を、そのまま使う（自動で寄せない）
     var items = RG.items, frames = items.map(frameOf), mx = 0, my = 0;
     frames.forEach(function (F) { mx += (F.minX + F.maxX) / 2 / frames.length; my += (F.minY + F.maxY) / 2 / frames.length; });
     var D = Math.hypot(mx - q[0], my - q[1]), sz = Math.max.apply(null, frames.map(function (F) { return Math.max(F.maxX - F.minX, F.maxY - F.minY); }));
     if (D < sz * 0.4) { if (!known) rgSay('そこは、塗った模様の場所です。中心のあたりをタップしてください'); return false; }
-    var S = rgPrep(q[0], q[1], D * 1.6 + sz), c = known ? { s: 1 } : rgCenter(S, (q[0] - S.x0) * S.k, (q[1] - S.y0) * S.k, D * S.k);
-    var C = !known && c.s > 0.3 ? [c.x / S.k + S.x0, c.y / S.k + S.y0] : q.slice();
+    var S = rgPrep(q[0], q[1], D * 1.6 + sz), c = known || exact ? { s: 1 } : rgCenter(S, (q[0] - S.x0) * S.k, (q[1] - S.y0) * S.k, D * S.k);
+    var C = !known && !exact && c.s > 0.3 ? [c.x / S.k + S.x0, c.y / S.k + S.y0] : q.slice();
     var all = [], T = rgTemplate(S, C, items);
     rgAngles(S, T).sort(function (a, b) { return b - a; }).forEach(function (a) {
       var e = rgEntry(S, T, C, a);
@@ -6915,8 +6915,27 @@
     if (known && !all.length) return false;
     RG.C = C; RG.all = all; RG.sz = sz; RG.S = S; RG.T = T; RG.D = D; RG.mid = [mx, my];
     if (all.length) rgMemo = { img: img, C: C };
-    rgSay(all.length ? (c.s > 0.3 ? '' : '中心がはっきりしません。') : '同じ模様が見つかりません。中心のあたりをタップし直してください');
+    rgSay(all.length ? (c.s > 0.3 ? 'ずれたら中心の＋を動かせます。' : '中心の＋を動かして合わせてください。') : '同じ模様が見つかりません。中心の＋を動かすか、タップし直してください');
     requestDraw(false); return true;
+  }
+  /* 中心の＋を、指（ペン・マウス）でつかんで動かす。指で隠れないように、動かした分だけ＋がずれる */
+  var rgDrag = null;
+  function rgGrab(e) {
+    if (!RG || RG.mode !== 'circle' || !RG.C || RG.busy) return false;
+    var q = toImg(e), a = toScr(RG.C[0], RG.C[1]), b = toScr(RG.C[0] + 100, RG.C[1]), k = Math.hypot(b[0] - a[0], b[1] - a[1]) / 100;
+    if (Math.hypot(q[0] - RG.C[0], q[1] - RG.C[1]) * k > 32) return false;
+    rgDrag = { id: e.pointerId, q: q, C: RG.C.slice(), moved: false, k: k }; return true;
+  }
+  function rgSlideC(e) {
+    if (!RG || !rgDrag || e.pointerId !== rgDrag.id) return;
+    var q = toImg(e), dx = q[0] - rgDrag.q[0], dy = q[1] - rgDrag.q[1];
+    if (!rgDrag.moved && Math.hypot(dx, dy) * rgDrag.k < 4) return;
+    rgDrag.moved = true; RG.C = [rgDrag.C[0] + dx, rgDrag.C[1] + dy]; RG.all = []; RG.note = '指をはなすと、枠を出し直します'; requestDraw(false);
+  }
+  function rgDrop() {       // 指をはなした所を中心にして、枠を出し直す
+    var d = rgDrag; rgDrag = null; if (!RG || !d || !d.moved) return;
+    var C = RG.C.slice(); RG.busy = true; RG.note = 'さがしています…'; requestDraw(false);
+    setTimeout(function () { if (!RG) return; try { if (!rgFind(C, false, true)) rgSay('そこは中心にできません。＋を動かしてください'); else rgMemo = { img: img, C: C }; } finally { if (RG) RG.busy = false; } }, 30);
   }
   function rgHere(q) {       // 下書きが出ている時に、次の場所をタップ：そこに1組置く（中心の近くをタップしたら、中心の取り直し）
     if (!RG.C || !RG.S) return false;
@@ -7034,7 +7053,7 @@
   }
   function rgCardEvents(box) {       // ボタンは指をはなした時に反応。ほかの所を持つと、カードが動く
     var d = null, done = 0;
-    function act(b) { var k = b.getAttribute('data-rg'); if (k === 'ok') rgDone(); else if (k === 'one') rgOne(); else if (k === 'circle' || k === 'line' || k === 'free') rgMode(k); else rgEnd(); }
+    function act(b) { var k = b.getAttribute('data-rg'); if (k === 'ok') rgDone(); else if (k === 'one') rgOne(); else if (k === 'circle' || k === 'line' || k === 'free') { if (k === 'circle' && RG && RG.mode === 'circle') rgMemo = null; rgMode(k); }       /* 「円」をもう一度：中心を選び直す */ else rgEnd(); }
     box.addEventListener('pointerdown', function (e) {
       if (d || e.button > 0) return; e.preventDefault(); e.stopPropagation();
       var r = box.getBoundingClientRect(); d = { id: e.pointerId, b: e.target.closest('button'), x: e.clientX, y: e.clientY, l: r.left, t: r.top };
@@ -7094,7 +7113,7 @@
     ringOf(rest.slice(1), 1.3, '#8FA3AE'); ringOf(rest.slice(0, 1), 2.4, '#D9678A');
     c.restore();
     if (RG.mode === 'line') return;
-    var p = toScr(RG.C[0], RG.C[1]); c.save(); c.scale(dpr, dpr); c.strokeStyle = '#D9678A'; c.lineWidth = 2; c.beginPath(); c.moveTo(p[0] - 14, p[1]); c.lineTo(p[0] + 14, p[1]); c.moveTo(p[0], p[1] - 14); c.lineTo(p[0], p[1] + 14); c.stroke(); c.restore();
+    var p = toScr(RG.C[0], RG.C[1]); c.save(); c.scale(dpr, dpr); c.strokeStyle = '#D9678A'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 19, 0, 2 * Math.PI); c.fillStyle = 'rgba(255, 255, 255, .35)'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(p[0] - 14, p[1]); c.lineTo(p[0] + 14, p[1]); c.moveTo(p[0], p[1] - 14); c.lineTo(p[0], p[1] + 14); c.stroke(); c.restore();
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rgEnd(); });
   document.addEventListener('click', function (e) { if (RG && e.target.closest && e.target.closest('.mk-t, .mk-seg-b, #more-btn')) rgEnd(); }, true);
@@ -7879,7 +7898,7 @@
       if (mode === 'edit') cancelEdit();
       if (mode === 'lasso') cancelLasso();
       pinchLast = 0; midLast = null; viewer.classList.remove('dragging');
-      if (RG) { mode = 'pan'; panStart = [e.clientX, e.clientY]; panT0 = Date.now(); panMove = 0; viewer.classList.add('dragging'); return; }
+      if (RG) { if (rgGrab(e)) { mode = 'rgc'; return; } mode = 'pan'; panStart = [e.clientX, e.clientY]; panT0 = Date.now(); panMove = 0; viewer.classList.add('dragging'); return; }
       if (tallyDown(e)) { dbg('  x tally'); return; }                      // かぞえる
       if (mtOffDown(e)) return;
       if (!rselEnter(e) && !rsmEnter(e) && mtDown(e)) return;
@@ -7895,9 +7914,11 @@
       if (mode === 'mtrace') { MT.cur = null; MT.pid = null; }
       if (mode === 'mtmove') { MT.pid = null; MT.mv = null; }
       if (mode === 'mtoff') { MT.pid = null; MT.mv = null; }
+      if (mode === 'rgc') rgDrop();
       mode = 'pinch'; var p = pinchInfo(); pinchLast = p.d; midLast = [p.mx, p.my]; dbg('  pinch');
       viewer.classList.add('dragging'); return;
     }
+    if (RG && (e.pointerType !== 'mouse' || e.button === 0) && rgGrab(e)) { mode = 'rgc'; return; }
     if (RG && (e.pointerType !== 'mouse' || e.button === 0)) { mode = 'pan'; panStart = [e.clientX, e.clientY]; panT0 = Date.now(); panMove = 0; viewer.classList.add('dragging'); return; }
     if (e.pointerType === 'mouse' && (e.button !== 0 || spaceDown)) {
       mode = 'pan'; panStart = null; viewer.classList.add('dragging'); return;
@@ -7977,6 +7998,8 @@
       }
     } else if (mode === 'mtrace') {
       if (e.pointerId === MT.pid && MT.cur) { var mq = toImg(e), ml = MT.cur[MT.cur.length - 1]; if (MT.how === 'shape' || MT.how === 'fan') MT.cur[1] = mq; else if (Math.hypot(mq[0] - ml[0], mq[1] - ml[1]) * scale >= 3) { MT.cur.push(mtSnapPt(mq, 11)); if (MT.raw) MT.raw.push(mq); } requestDraw(false); }
+    } else if (mode === 'rgc') {
+      rgSlideC(e);
     } else if (mode === 'pan') {
       if (panStart) panMove = Math.max(panMove, Math.hypot(e.clientX - panStart[0], e.clientY - panStart[1]));
       offsetX += e.clientX - prev.x; offsetY += e.clientY - prev.y;
@@ -7999,6 +8022,7 @@
     if ((mode === 'paint' || painting) && e.pointerId === pid) { if (cancelled) cancelPaint(); else finishPaint(); }       // 塗っている線の終わりは、modeがずれていても、必ず確定する
     if (mode === 'edit' && editing && e.pointerId === editing.id) { if (cancelled) cancelEdit(); else finishEdit(); }
     if (mode === 'lasso' && lasso && e.pointerId === lasso.id) { if (cancelled) cancelLasso(); else finishLasso(); }
+    if (mode === 'rgc' && rgDrag && e.pointerId === rgDrag.id) rgDrop();
     if (mode === 'pan' && panStart) {                                // ペンモードの指で、ちょんと触れた：選んでいる線があれば、選択を外す
       if (RG) { if (e.type === 'pointerup' && panMove < 8 && (Date.now() - panT0) < 700) rgTap(toImg(e)); }
       else if (TALLY_ON && PEN.tool === 'tally' && e.type === 'pointerup' && panMove < 6 && (Date.now() - panT0) < 500) tallyTap(e);       // かぞえる
