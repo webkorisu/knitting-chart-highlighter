@@ -248,6 +248,7 @@
     .mk-cap { position: relative; padding: 0 8px; }
     .mk-cap svg { display: block; width: 24px; height: 12px; flex: none; }
     .mk-cap:disabled, .mk-w:disabled, .mk-a:disabled, .mk-dot:disabled { cursor: default; }
+    #mk-row-w:not(.off) .mk-w:disabled { opacity: .28; }
     #mk-row-w.off, #mk-row-a.off, #mk-colors.off { opacity: .38; }                          /* 使わない時（図形の太さ・消しゴム・何も選んでいない選択）は、白抜き */
     #mk-colors.off #mk-custom-label { pointer-events: none; }
     .mk-cap.mk-ring svg { width: 24px; height: 18px; }                       /* 円・ふち・四角の絵は、正方形（18px）。入れ物の幅は、ペンの先の絵（24px）とそろえる：道具を変えても、となりのボタンや色が、動かないように */                       /* 円の「塗りつぶし・ふち・数える」の絵は、正方形 */
@@ -830,6 +831,8 @@
     /* ===== ✿ 定規（文章パターン用）▼ ここから ===== */
     #rl-row { position: absolute; z-index: 2; display: flex; align-items: center; align-content: center; flex-wrap: wrap; gap: 6px 10px; }
     #rl-row[hidden] { display: none; }
+    #rl-row:has(> #mk-colors) { justify-content: center; flex-wrap: nowrap; }
+    #mk-card #mk-bar .cb-line2 #rl-row > #mk-colors { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; padding-top: 0; padding-bottom: 0; align-self: center; }
     #rl-row.noimg { opacity: .38; pointer-events: none; }       /* 編み図を開く前：押せない（うす色） */
     @media (max-width: 560px) { #rl-row .rl-tx { display: none; } }
     #rl-row .rl-tx { font-size: 13px; color: var(--text-sub, #8a7a80); }
@@ -914,6 +917,7 @@
       #mtc-set { order: 4; }
     }
     .mtc-w { display: none; }
+    @media (max-width: 599px) { .mtc-dan { display: none; } #mt-card .mtc-ctl { gap: 4px; } #mk-bar .cb-line2 #mt-card .mtc-ctl .tl-btn { padding-left: 9px; padding-right: 9px; } }       /* スマホ：「‹ 前」「次 ›」にして、1行に */
     @media (min-width: 900px) { .mtc-n { display: none; } .mtc-w { display: inline; } }
     @media (max-width: 359px) { #mt-card .mtc-ctl { gap: 4px; } #mt-card .mtc-ctl .tl-btn { padding: 0 8px; } #mtc-prev, #mtc-next { padding: 0 10px; } }
     #mk-bar .cb-line2 .tl-btn:not(.mtc-ic), #mk-ringseg .mk-seg-b, #mk-memoseg .mk-seg-b { padding-top: 0 !important; padding-bottom: 2px !important; }       /* 小メニューの中の文字を、1px上へ（日本語の字が、下寄りに見えるため） */
@@ -922,19 +926,57 @@
     #mk-bar .cb-line2 .rl-pill { padding: 0 !important; }       /* 左右の余白が違うと、字が寄って見えるので、そろえる */
     #mk-bar .cb-line2 .rl-pill select { padding-top: 0 !important; padding-bottom: 0 !important; border-radius: 999px; }
     #mk-bar .cb-line2 .tl-btn:not(.mtc-ic), #mk-ringseg .mk-seg-b, #mk-memoseg .mk-seg-b { text-indent: .04em; }       /* 字の後ろのすき間（字間）の分、左に寄って見えるのを直す */
-    /* 自由定規の操作盤：作成中（黄色）と、使える（緑）を、色と見出しで区別する。色を変える時は、下の --st… の3つずつ */
-    #mt-card[data-state="make"] { --st-line: #E3B65A; --st-bg: #FBEFCF; --st-text: #6E5016; }
-    #mt-card[data-state="ready"] { --st-line: #7FBFA0; --st-bg: #DFF1E7; --st-text: #245E46; }
-    #mk-card.mtcard .cb-line2 > #mt-card[data-state] { border: 2px solid var(--st-line); border-radius: 16px; overflow: hidden; padding: 0 0 8px; box-sizing: border-box; max-width: 720px; justify-self: center; margin: 0 auto; }
+    /* 自由定規の操作盤：作成中（ローズ）と、使える（黄色）を、色と見出しで区別する。色を変える時は、下の --st… の3つずつ */
+    #mt-card[data-state="make"] { --st-line: #D9A3B0; --st-bg: #F8E7EA; --st-text: #7A4854; }
+    #mt-card[data-state="ready"] { --st-line: #E6D08E; --st-bg: #FEFAEA; --st-text: #6E5016; }
+    #mk-card.mtcard .cb-line2 > #mt-card[data-state] { border: 2px solid var(--st-line); border-radius: 16px; overflow: hidden; padding: 0 0 5px; box-sizing: border-box; max-width: 720px; justify-self: center; margin: 0 auto; }
     #mk-card.mtcard #mt-card[data-state] .mtc-head { display: contents; }
-    #mk-card.mtcard #mt-card[data-state] .mtc-msg { order: 0; flex: 0 0 100%; align-items: center; text-align: center; padding: 6px 10px; box-sizing: border-box; background: var(--st-bg); }
-    #mt-card[data-state] #mtc-kind { font-size: 14px; color: var(--st-text); letter-spacing: .06em; }
-    #mt-card[data-state] #mtc-title { font-size: 12px; font-weight: 500; color: var(--st-text); }
+    #mk-card.mtcard #mt-card[data-state] .mtc-msg { order: 0; flex: 0 0 100%; align-items: center; word-break: normal; text-align: center; padding: 3px 10px; box-sizing: border-box; background: var(--st-bg); }
+    #mk-card.mtcard #mt-card[data-state] .tl-btn, #mk-card.mtcard #mt-card[data-state] .rl-pill { height: 32px; min-height: 0; }
+    #mt-card[data-state] #mtc-kind { font-size: 13px; color: var(--st-text); letter-spacing: .06em; }
+    #mt-card[data-state] #mtc-title { word-break: normal; font-size: 11.5px; font-weight: 500; color: var(--st-text); }
     #mk-card.mtcard #mt-card[data-state] .mtc-ctl { order: 1; }
     #mk-card.mtcard #mt-card[data-state] .mtc-head > button { order: 2; }
     #mk-card.mtcard #mt-card[data-state] .mtc-head > #mtc-gear { order: 3; }
     #mk-card.mtcard #mt-card[data-state] .mtc-head > #mt-clear { order: 4; }
     #mk-card.mtcard #mt-card[data-state] #mtc-set { order: 5; width: calc(100% - 16px); }
+    @media (min-width: 600px) {       /* 使える時は2段：「見出し＋ボタン」と「設定」 */
+      #mk-card.mtcard .cb-line2 > #mt-card[data-state="ready"] { padding: 5px 0; align-items: center; background: var(--st-bg); }
+      #mk-card.mtcard #mt-card[data-state="ready"] .mtc-msg { flex: 0 1 auto; background: none; padding: 0 8px; }
+      #mk-card.mtcard #mt-card[data-state="ready"] #mtc-set { padding: 5px 0 0; border: 0; border-top: 1.5px solid var(--edge); border-radius: 0; background: none; gap: 6px; }
+      #mk-card.mtcard #mt-card[data-state="ready"] #mtc-set .tl-btn { padding: 0 9px; }
+      #mk-card.mtcard #mt-card[data-state="ready"] #mtc-set[hidden] { display: none; }
+    }
+    @media (min-width: 700px) and (max-width: 899px) {       /* ボタンが短いので、たて向きの幅でも、使える時は1行 */
+      #mk-card.mtcard #mt-card[data-state="ready"] .mtc-msg { flex-direction: row; align-items: baseline; column-gap: 10px; padding: 0 4px; }
+    }
+    @media (min-width: 900px) {       /* 横に広い画面：見出しと説明を、横1行に */
+      #mk-card.mtcard .cb-line2 > #mt-card[data-state] { max-width: min(920px, calc(100% - 180px)); grid-row: 1; grid-column: 1 / -1; }       /* 「もどす」と同じ段に入れる */
+      #mk-card.mtcard .cb-line2 > .cb-edit { grid-row: 1; align-self: start; }
+      #mk-card.mtcard #mt-card[data-state] .mtc-msg { flex-direction: row; align-items: baseline; justify-content: center; column-gap: 12px; }
+      #mk-card.mtcard .cb-line2 > #mt-card[data-state="ready"] { padding: 5px 12px; }
+    }
+    @media (min-width: 900px) and (max-width: 999px) { #mk-card.mtcard #mt-card[data-state="make"] .mtc-msg { flex-direction: column; align-items: center; } }
+    @media (min-width: 700px) {       /* たて向きの幅から上：作成中・修正中も、ボタンと同じ行に */
+      #mk-card.mtcard .cb-line2 > #mt-card[data-state="make"] { padding: 5px 12px; align-items: center; background: var(--st-bg); }
+      #mk-card.mtcard #mt-card[data-state="make"] .mtc-msg { flex: 0 1 auto; background: none; padding: 0 8px; }
+    }
+    #mtc-chg { -webkit-appearance: none; appearance: none; border: 0; background: transparent; outline: 0; font: inherit; color: inherit; height: 100%; text-align: center; padding: 0 2px; }
+    #mtc-chg-w[hidden] { display: none !important; }
+    #mk-card.mtcard #mt-card[data-state] .mtc-pick { position: relative; width: 62px; min-width: 0; flex: none; padding: 0; justify-content: center; }
+    #mk-card.mtcard #mt-card[data-state] .mtc-pick[hidden] { display: none; }
+    #mk-card.mtcard #mt-card[data-state] .mtc-pick select { display: none; }
+    #mk-card.mtcard #mt-card[data-state] .mtc-pick { cursor: pointer; }
+    .mtc-face { display: inline-flex; align-items: center; gap: 6px; pointer-events: none; }
+    .mtc-face svg { width: 22px; height: 22px; }
+    svg.mtc-red * { fill: none !important; stroke: #D93A5C !important; stroke-width: 1.15px !important; stroke-dasharray: 2.4 2; stroke-linecap: round; stroke-linejoin: round; }
+    #sp-grid.mtruler svg.mtc-red { width: 32px; height: 32px; }
+    /* 定規を作っている間は、選んだ図形の点線と、つまみも、赤に */
+    body:has(#mk-card.mtcard #mt-card[data-state="make"]) #sel-layer :is(.sel-h, .sel-end, .sel-rot) { border-color: #D93A5C !important; }
+    body:has(#mk-card.mtcard #mt-card[data-state="make"]) #sel-layer :is(.sf-dash, .sel-poly polygon) { stroke: #D93A5C !important; }
+    body:has(#mk-card.mtcard #mt-card[data-state="make"]) #sel-layer .sel-rotl { background: #D93A5C !important; }
+    .mtc-face i { width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+    .mtc-pick:focus-visible { outline: 2px solid var(--edge); outline-offset: 1px; }
     #mt-card[data-state="ready"] #mt-cp-w, #mt-card[data-state="ready"] #mt-fnd { display: none !important; }       /* 「複製」「作り目」は、作る時だけのもの */
     #mk-gridseg[hidden], #mk-grid-num[hidden] { display: none !important; }
     #mk-gridseg { order: 30; flex: 1 0 100%; grid-column: 1 / -1; width: 100%; justify-content: center; display: flex; gap: 6px; margin-top: 4px; background: none; border: 0; padding: 0; box-shadow: none; }
@@ -1163,7 +1205,12 @@
     #sel-dup { position: relative; }
     #sel-dup .dm { position: absolute; right: -3px; bottom: -3px; min-width: 17px; height: 17px; border-radius: 999px; background: var(--sel-line); color: #FFFFFF; font-size: 10px; font-style: normal; font-weight: 700; line-height: 17px; text-align: center; }
     #sel-dup .dm:empty { display: none; }
-  </style>
+    #rul-pop .pn-it:disabled { opacity: .4; cursor: default; background: transparent; }
+  #fix-overlay .fix-no { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; margin-right: .4em; border-radius: 50%; background: #C46E8A; color: #fff; font-weight: 700; line-height: 1; vertical-align: middle; flex: none; }
+  #fix-overlay #fix-sub { font-size: 12.5px; font-weight: 700; }
+  #fix-overlay #fix-sub small { font-size: 10.5px; font-weight: 400; }
+  #mk-card #mk-colors:has(.mk-dot[hidden]):not(:has(.mk-dot:nth-child(2):not([hidden]))) { justify-content: center; gap: 14px; }
+</style>
 </head>
 <body>
 
@@ -1294,7 +1341,7 @@
             <span class="tl-br" aria-hidden="true"></span><div class="tl-colors" id="tl-colors" role="group" aria-label="数える色"><button type="button" class="tl-c" data-i="0" aria-label="数える色 1"></button><button type="button" class="tl-c" data-i="1" aria-label="数える色 2"></button><button type="button" class="tl-c" data-i="2" aria-label="数える色 3"></button><button type="button" class="tl-c" data-i="3" aria-label="数える色 4"></button><button type="button" class="tl-c" data-i="4" aria-label="数える色 5"></button><button type="button" class="tl-c" data-i="5" aria-label="数える色 6"></button><button type="button" class="tl-c" data-i="6" aria-label="数える色 7"></button></div>
           </div>
           <!-- かぞえる▲ -->
-          <div id="rl-row" hidden><label id="rl-mode-w" class="rl-pill"><select id="rl-mode" aria-label="定規の種類"><option value="line">直線定規</option><option value="free">自由定規</option></select></label><span class="rl-tx">ドラッグで、上下に動かせます</span><button type="button" class="tl-btn" id="rl-link">カウンターと連動</button><label id="rl-rows-w" class="rl-pill" hidden><span>定規の幅</span><select id="rl-rows" aria-label="定規の高さ（マス）"><option value="1">1マス分</option><option value="2">2マス分</option><option value="3">3マス分</option><option value="4">4マス分</option><option value="5">5マス分</option><option value="6">6マス分</option><option value="7">7マス分</option><option value="8">8マス分</option><option value="9">9マス分</option><option value="10">10マス分</option></select></label><button type="button" class="tl-btn" id="ln-fnd" hidden title="いちばん下の段が「作り目」の編み図のとき、「あり」にします。カウンター0で、作り目の段が隠れ、1で、1段目が隠れます">作り目なし</button><div class="mt-grp" id="mt-g-make"><span class="mt-gt">定規を作る</span><div class="mt-gr"><span class="mt-st">① 形</span><label id="mt-shape-w" class="rl-pill mt-b"><select id="mt-shape" aria-label="描き方（なぞる・図形）"><option value="trace">なぞる</option><option value="rect">四角</option><option value="circle">円</option><option value="tri-equi">正三角形</option><option value="tri">二等辺三角形</option><option value="ellipse">楕円</option><option value="diamond">菱形</option><option value="hex">六角形</option><option value="half">半円（面）</option><option value="fan">扇形</option><option value="lens">玉編み</option><option value="fromshape">図形から作る…</option></select></label><button type="button" class="tl-btn mt-b" id="mt-snap" hidden title="なぞるとき、近くにある編み図の黒い線に、吸いつきます。オフにすると、なぞったとおりになります">黒線に吸いつく</button><button type="button" class="tl-btn mt-b" id="mt-fnd"></button></div><div class="mt-gr"><span class="mt-st">② 段</span><label id="mt-sel-w" class="rl-pill mt-b"><select id="mt-sel" aria-label="記憶する段"></select></label><label id="mt-cp-w" class="rl-pill mt-b" hidden title="つくった段の形を、新しい段にコピーします。出てきた形を、動かして、✓決定を押します"><select id="mt-cp" aria-label="複製する段"></select></label><button type="button" class="tl-btn mt-b accent" id="mt-ok">✓ 決定</button><button type="button" class="tl-btn mt-b accent" id="mt-edit" hidden>編集する</button><button type="button" class="tl-btn mt-b" id="mt-redo">描き直す</button><button type="button" class="tl-btn mt-b" id="mt-del" hidden title="いま描いている線、または、選んでいる段の形を、消します">消す</button><button type="button" class="tl-btn mt-b" id="mt-rep" hidden title="1つ分の模様（谷から谷まで）をなぞったあと、押すと、中心のまわりに、ぐるっと一周、同じ形をならべて、つなげます">一周つなげる</button><button type="button" class="tl-btn mt-b" id="mt-clear">リセット</button></div><div class="mt-gr" id="mt-g3" hidden><span class="mt-st">③ 全部できたら</span><button type="button" class="tl-btn mt-b accent" id="mt-done" hidden title="全部の段を決定したら押します。点線が消えて、カウンターが0にもどります">完了</button></div></div><div class="mt-grp" id="mt-g-opt"><span class="mt-gt">使うときの設定</span><div class="mt-gr opt"><button type="button" class="tl-btn mt-b" id="mt-up" title="オンにすると、いまの段までの下の段も、塗ったままにします（松編み・フリルなど、下から上へ編む編み図用）">下の段も塗る</button><button type="button" class="tl-btn mt-b" id="mt-mv" title="オンにすると、定規を、指で動かして、前の段などを確認できます。カウンターを動かすと、もとの位置にもどります">動かす</button><label id="mt-colmode-w" class="rl-pill mt-b" title="定規の板の色：「段ごと」は、段ごとに色が変わります／「ひと色」は、ぜんぶの段が同じ色です（色の丸で選びます）"><select id="mt-colmode" aria-label="板の色"><option value="split">色：段ごと</option><option value="one">色：ひと色</option></select></label></div></div><button type="button" class="tl-btn" id="rl-off">定規を非表示</button></div>
+          <div id="rl-row" hidden><label id="rl-mode-w" class="rl-pill"><select id="rl-mode" aria-label="定規の種類"><option value="line">直線定規</option><option value="free">自由定規</option></select></label><span class="rl-tx">ドラッグで、上下に動かせます</span><button type="button" class="tl-btn" id="rl-link">カウンターと連動</button><label id="rl-rows-w" class="rl-pill" hidden><span>定規の幅</span><select id="rl-rows" aria-label="定規の高さ（マス）"><option value="1">1マス分</option><option value="2">2マス分</option><option value="3">3マス分</option><option value="4">4マス分</option><option value="5">5マス分</option><option value="6">6マス分</option><option value="7">7マス分</option><option value="8">8マス分</option><option value="9">9マス分</option><option value="10">10マス分</option></select></label><button type="button" class="tl-btn" id="ln-fnd" hidden title="いちばん下の段が「作り目」の編み図のとき、「あり」にします。カウンター0で、作り目の段が隠れ、1で、1段目が隠れます">作り目なし</button><div class="mt-grp" id="mt-g-make"><span class="mt-gt">定規を作る</span><div class="mt-gr"><span class="mt-st">① 形</span><label id="mt-shape-w" class="rl-pill mt-b"><select id="mt-shape" aria-label="描き方（なぞる・図形）"><option value="trace">なぞる</option><option value="rect">四角</option><option value="circle">円</option><option value="tri-equi">正三角形</option><option value="tri">二等辺三角形</option><option value="ellipse">楕円</option><option value="diamond">菱形</option><option value="hex">六角形</option><option value="half">半円（面）</option><option value="arch">半円（ふち）</option><option value="fan">扇形</option><option value="lens">玉編み</option></select></label><button type="button" class="tl-btn mt-b" id="mt-snap" hidden title="なぞるとき、近くにある編み図の黒い線に、吸いつきます。オフにすると、なぞったとおりになります">黒線に吸いつく</button><button type="button" class="tl-btn mt-b" id="mt-fnd"></button></div><div class="mt-gr"><span class="mt-st">② 段</span><label id="mt-sel-w" class="rl-pill mt-b"><select id="mt-sel" aria-label="記憶する段"></select></label><label id="mt-cp-w" class="rl-pill mt-b" hidden title="つくった段の形を、新しい段にコピーします。出てきた形を、動かして、✓決定を押します"><select id="mt-cp" aria-label="複製する段"></select></label><button type="button" class="tl-btn mt-b accent" id="mt-ok">✓ 決定</button><button type="button" class="tl-btn mt-b accent" id="mt-edit" hidden>編集する</button><button type="button" class="tl-btn mt-b" id="mt-redo">描き直す</button><button type="button" class="tl-btn mt-b" id="mt-del" hidden title="いま描いている線、または、選んでいる段の形を、消します">削除</button><button type="button" class="tl-btn mt-b" id="mt-rep" hidden title="1つ分の模様（谷から谷まで）をなぞったあと、押すと、中心のまわりに、ぐるっと一周、同じ形をならべて、つなげます">一周つなげる</button><button type="button" class="tl-btn mt-b" id="mt-clear">全部削除</button></div><div class="mt-gr" id="mt-g3" hidden><span class="mt-st">③ 全部できたら</span><button type="button" class="tl-btn mt-b accent" id="mt-done" hidden title="全部の段を決定したら押します。点線が消えて、カウンターが0にもどります">完了</button></div></div><div class="mt-grp" id="mt-g-opt"><span class="mt-gt">使うときの設定</span><div class="mt-gr opt"><button type="button" class="tl-btn mt-b" id="mt-up" title="オンにすると、いまの段までの下の段も、塗ったままにします（松編み・フリルなど、下から上へ編む編み図用）">下の段も塗る</button><button type="button" class="tl-btn mt-b" id="mt-mv" title="オンにすると、定規を、指で動かして、前の段などを確認できます。カウンターを動かすと、もとの位置にもどります">動かす</button><label id="mt-colmode-w" class="rl-pill mt-b" title="定規の板の色：「段ごと」は、段ごとに色が変わります／「ひと色」は、ぜんぶの段が同じ色です（色の丸で選びます）"><select id="mt-colmode" aria-label="板の色"><option value="split">色：段ごと</option><option value="one">色：ひと色</option></select></label></div></div><button type="button" class="tl-btn" id="rl-off">非表示</button></div>
         </div>
         <div id="mk-colors" role="group" aria-label="カラー">
           <button type="button" class="mk-dot" data-c="#FF4F7B" style="background:#FF4F7B" aria-label="赤"></button>
@@ -1417,12 +1464,12 @@
           <li><b>直線定規</b>：横長の板です。ドラッグで、上下に動かせます。</li>
           <li><b>1段定規</b>：マス目の編み図用です。今編む1段だけが見えて、上下が隠れます。「カウンターと連動」を入にすると＋で1段上がります。切にすると、板をドラッグして動かせます。板に隠れていない所をなぞると、目数だけが出ます（線は残りません）。</li>
           <li><b>自由定規</b>：段ごとの形を覚えます。松編み・フリルなどに向いています。</li>
-          <li><b>作る流れ</b>：手順カードのとおりに、形をかく → 「決定して次へ」→ 全部できたら「完了」。</li>
-          <li>操作盤が<b>黄色</b>の間は作成中、<b>緑</b>になったら使えます。</li>
+          <li><b>作る流れ</b>：手順カードのとおりに、形をかく → 「決定」→ 全部できたら「完了」。</li>
+          <li>操作盤が<b>ローズ色</b>の間は作成中、<b>黄色</b>になったら使えます。</li>
           <li>「⋯」に、複製・作り目あり／なし・下の段も塗る・動かす・色などがあります。</li>
           <li><b>動かす</b>：オンにすると、いまの段をドラッグで動かせます。カウンターを動かすと、決めた位置にもどります。</li>
           <li><b>使うときの設定</b>：下の段も塗る・動かす・板の色。</li>
-          <li><b>定規を非表示</b>：定規を隠すだけで、段は残ります（「自由定規」でまた出ます）。<b>リセット</b>：段の記録を、すべて消します。</li>
+          <li><b>非表示</b>：定規を隠すだけで、段は残ります（「自由定規」でまた出ます）。<b>全部削除</b>：段の記録を、すべて削除します。</li>
         </ul>
       </div>
     </div>
@@ -1483,7 +1530,7 @@
       </button>
       <!-- ここまで：共有マーク -->
     </div>
-    <div class="last-updated">最終更新：2026.12.29</div>
+    <div class="last-updated">最終更新：2026.12.31</div>
   </div>
   </div>
   </div>
@@ -1501,12 +1548,12 @@
 </div>
 <div id="fix-overlay" hidden role="dialog" aria-modal="true" aria-label="編み図の歪みを直す">
   <div id="fix-stage"><canvas id="fix-cv"></canvas></div>
-  <div id="fix-head"><div id="fix-title">編み図の歪みを直す</div><div id="fix-sub">4つの丸を、編み図の角に合わせてください（2本指で、拡大・移動できます）</div><div id="fix-note">デジタルの編み図がおすすめです（マス目が、歪みなく、すべて同じ大きさのもの）。目数・段数は、参考です。</div></div>
+  <div id="fix-head"><div id="fix-title">編み図の歪みを直す</div><div id="fix-sub"><b class="fix-no">1</b>まず、4つの丸をマス目の角に合わせます<br><small>（2本指で、拡大・移動できます）</small></div><div id="fix-note">デジタルの編み図がおすすめです（マス目が、歪みなく、すべて同じ大きさのもの）。目数・段数は、参考です。</div></div>
   <div id="fix-foot">
     <button type="button" class="fix-link" id="fix-gridtoggle" hidden></button>
     <div id="fix-grid">
-      <div id="fix-gridhead">✿ マス目の数を入れると、正確になります</div>
-      <div id="fix-gridsub">4つの丸で囲んだ所の数を入れてください</div>
+      <div id="fix-gridhead"><b class="fix-no">2</b>次に、目数と段数を入れます</div>
+      <div id="fix-gridsub">丸で囲んだ中の数を入れると、正確になります</div>
       <div id="fix-gridrow"><label>横の目数<input type="number" id="fix-cols" min="3" max="500" inputmode="numeric" placeholder="例 25"></label><span class="fix-x">×</span><label>縦の段数<input type="number" id="fix-rows" min="3" max="500" inputmode="numeric" placeholder="例 30"></label></div>
       <div id="fix-gridnote">わからない時は、空のままで大丈夫です（自動で探します）</div>
     </div>
@@ -1658,7 +1705,7 @@
   var CAP_SLANT = 0.45;                            // 斜めのペン先（蛍光ペン風）の、切り口の傾き：小さいほど、まっすぐに近い（以前は 0.7）
   var MEMO_COLORS = ['#4A3238', '#E0476A', '#3F6FB5', '#3E8E5B', '#8E5BC9', '#E08A1E', '#8A7A7F'];       // メモの色（こげ茶・赤・青・緑・紫・橙・灰）：#000000は使わない
   var MEMO_PEN_PX = { 8: 1.8, 18: 3, 36: 5.5 }, MEMO_FS_PX = { 8: 13, 18: 18, 36: 28 };                  // メモペンの太さ／文字の大きさ（画面のpx）：細・中・太 → 小・中・大
-  var PEN = { ringBtn: false, cutStep: false, cpHide: false, myId: '', bkR: 1, sring: false, fanAng: 100, cutShape: 'rect', oval: false, tri: 'iso', arch: 'u', ring: false, cap: 'r', tool: 'pen', last: 'pen', penSub: 'pen', shape: 'rect', eraseW: 18, memo: 'pen', memoColor: '#4A3238', rulerColor: '#FFF200', rulerOne: '#FFF200', rulerSplit: true, rulerLink: true, rulerFree: false, rulerRows: 5, rulerFrame: false, frameRows: 3, frameLink: true, memoW: 18, custom: null, memoCustom: null, tallyColor: 0, input: 'hand', penSeen: false, color: '#FFF200', alpha: 0.65, width: 18 };   // width は、画面での太さ[px]／ input：'hand'＝指モード、'pen'＝ペンモード
+  var PEN = { ringBtn: false, cutStep: false, cpHide: false, myId: '', bkR: 1, sring: false, fanAng: 100, cutShape: 'rect', oval: false, tri: 'iso', arch: 'u', ring: false, cap: 'r', tool: 'pen', last: 'pen', penSub: 'pen', shape: 'rect', eraseW: 18, memo: 'pen', memoColor: '#4A3238', rulerColor: '#A8707C', rulerOne: '#50453F', rulerSplit: true, rulerLink: true, rulerFree: false, rulerRows: 5, rulerFrame: false, frameRows: 3, frameLink: true, memoW: 18, custom: null, memoCustom: null, tallyColor: 0, input: 'hand', penSeen: false, color: '#FFF200', alpha: 0.65, width: 18 };   // width は、画面での太さ[px]／ input：'hand'＝指モード、'pen'＝ペンモード
   function nearest(list, v) { var b = list[0]; list.forEach(function (x) { if (Math.abs(x - v) < Math.abs(b - v)) b = x; }); return b; }
   try {
     var s0 = JSON.parse(localStorage.getItem(SKEY));
@@ -1669,7 +1716,7 @@
       PEN.tool = PEN.last;
       if (['pen', 'line', 'bucket', 'cellp', 'restore'].indexOf(s0.penSub) >= 0) PEN.penSub = s0.penSub;       // 「ペン」で、最後に使った塗り方
       if (s0.tool === 'ruler') PEN.tool = 'ruler';       // 定規で終わったら、次も、定規から始める
-      if (s0.mtSnap === false) PEN.mtSnap = false; if (s0.mtHow === 'fan') { PEN.mtHow = 'shape'; PEN.mtShape = 'fan'; } else if (['trace', 'shape'].indexOf(s0.mtHow) >= 0) PEN.mtHow = s0.mtHow; if (['ellipse', 'circle', 'rect', 'diamond', 'tri', 'tri-equi', 'hex', 'half', 'lens', 'fan'].indexOf(s0.mtShape) >= 0) PEN.mtShape = s0.mtShape;       // 自由定規の「描き方」（なぞる・図形・扇）と、図形の形を、覚えておく
+      if (s0.mtSnap === false) PEN.mtSnap = false; if (s0.mtHow === 'fan') { PEN.mtHow = 'shape'; PEN.mtShape = 'fan'; } else if (['trace', 'shape'].indexOf(s0.mtHow) >= 0) PEN.mtHow = s0.mtHow; if (['ellipse', 'circle', 'rect', 'diamond', 'tri', 'tri-equi', 'hex', 'half', 'arch', 'lens', 'fan'].indexOf(s0.mtShape) >= 0) PEN.mtShape = s0.mtShape;       // 自由定規の「描き方」（なぞる・図形・扇）と、図形の形を、覚えておく
       if (s0.rulerFree === true) PEN.rulerFree = true;       // 自由定規（段ごとの形）で終わったら、次も自由定規
       if (typeof s0.myId === 'string') PEN.myId = s0.myId;
       PEN.bkR = 1;       // 塗る：近く／広め／つながり全部
@@ -1681,8 +1728,8 @@
       if (s0.eraseW === 8 || s0.eraseW === 18 || s0.eraseW === 36) PEN.eraseW = s0.eraseW;       // 消しゴムの大きさ（細・中・太）
       if (s0.memo === 'pen' || s0.memo === 'text' || s0.memo === 'stamp') PEN.memo = s0.memo; if (typeof s0.memoStamp === 'number' && s0.memoStamp >= 0 && s0.memoStamp < 17) PEN.stampIdx = s0.memoStamp | 0;                           // メモ：ペン／文字
       if (/^#[0-9a-fA-F]{6}$/.test(s0.memoColor)) PEN.memoColor = s0.memoColor;
-      if (/^#[0-9a-fA-F]{6}$/.test(s0.rulerColor)) PEN.rulerColor = s0.rulerColor;
-      PEN.rulerOne = /^#[0-9a-fA-F]{6}$/.test(s0.rulerOne) ? s0.rulerOne : PEN.rulerColor;       // 「ひと色」の板の色（前の版の保存では、それまでの定規の色）
+      if (/^#[0-9a-fA-F]{6}$/.test(s0.rulerColor) && !/^#(FF4F7B|FF9F1C|FFF200|7DFF3C|2EDBFF|7A8CFF|D45BFF)$/i.test(s0.rulerColor)) PEN.rulerColor = s0.rulerColor;       // 前の版の蛍光ペンの色は読まず、ローズから始める
+      var one = s0.rulerOne3 || (String(s0.rulerOne2).toUpperCase() === '#8C6F68' ? '' : s0.rulerOne2); PEN.rulerOne = /^#[0-9a-fA-F]{6}$/.test(one) ? one : '#50453F';       // 直線定規・1段定規の板の色（2026.12.31に、初期値をモカに。初期値を変えたので、新しい項目名）
       if (s0.rulerSplit === false) PEN.rulerSplit = false;
       if (s0.cpHide === true) PEN.cpHide = true;
       if (s0.rulerFollow === false) PEN.rulerLink = false;
@@ -1710,7 +1757,7 @@
   if (!PEN.penSeen && PEN.input === 'pen') PEN.input = 'hand';
   function saveSt() {
     if (!storageOk) return;
-    try { localStorage.setItem(SKEY, JSON.stringify({ ringBtn: PEN.ringBtn, cutStep: PEN.cutStep, myId: PEN.myId, bkR: PEN.bkR, mono: mono, fade: fade, cap: PEN.cap, ring: PEN.ring, oval: PEN.oval, tri: PEN.tri, arch: PEN.arch, fanAng: PEN.fanAng, cutShape: PEN.cutShape, tool: PEN.tool, last: PEN.last, penSub: PEN.penSub, shape: PEN.shape, eraseW: PEN.eraseW, memo: PEN.memo, memoStamp: PEN.stampIdx || 0, memoColor: PEN.memoColor, rulerColor: PEN.rulerColor, rulerOne: PEN.rulerOne, rulerSplit: PEN.rulerSplit, cpHide: PEN.cpHide, rulerFollow: PEN.rulerLink, gridOffSeen: !!PEN.gridOffSeen, rulerFree: PEN.rulerFree, mtHow: PEN.mtHow, mtShape: PEN.mtShape, mtSnap: PEN.mtSnap !== false, rulerRows: PEN.rulerRows, rulerFrame: PEN.rulerFrame, frameRows: PEN.frameRows, frameLink: PEN.frameLink, memoW: PEN.memoW, custom: PEN.custom, memoCustom: PEN.memoCustom, tallyColor: PEN.tallyColor, input: PEN.input, penDetected: PEN.penSeen, color: PEN.color, alpha: PEN.alpha, width: PEN.width, pos: panelPos ? { r: Math.round(panelPos.r), t: Math.round(panelPos.t) } : null, cpos: cpPos ? { r: Math.round(cpPos.r), b: Math.round(cpPos.b) } : null })); } catch (e) {}
+    try { localStorage.setItem(SKEY, JSON.stringify({ ringBtn: PEN.ringBtn, cutStep: PEN.cutStep, myId: PEN.myId, bkR: PEN.bkR, mono: mono, fade: fade, cap: PEN.cap, ring: PEN.ring, oval: PEN.oval, tri: PEN.tri, arch: PEN.arch, fanAng: PEN.fanAng, cutShape: PEN.cutShape, tool: PEN.tool, last: PEN.last, penSub: PEN.penSub, shape: PEN.shape, eraseW: PEN.eraseW, memo: PEN.memo, memoStamp: PEN.stampIdx || 0, memoColor: PEN.memoColor, rulerColor: PEN.rulerColor, rulerOne: PEN.rulerOne, rulerOne2: PEN.rulerOne, rulerOne3: PEN.rulerOne, rulerSplit: PEN.rulerSplit, cpHide: PEN.cpHide, rulerFollow: PEN.rulerLink, gridOffSeen: !!PEN.gridOffSeen, rulerFree: PEN.rulerFree, mtHow: PEN.mtHow, mtShape: PEN.mtShape, mtSnap: PEN.mtSnap !== false, rulerRows: PEN.rulerRows, rulerFrame: PEN.rulerFrame, frameRows: PEN.frameRows, frameLink: PEN.frameLink, memoW: PEN.memoW, custom: PEN.custom, memoCustom: PEN.memoCustom, tallyColor: PEN.tallyColor, input: PEN.input, penDetected: PEN.penSeen, color: PEN.color, alpha: PEN.alpha, width: PEN.width, pos: panelPos ? { r: Math.round(panelPos.r), t: Math.round(panelPos.t) } : null, cpos: cpPos ? { r: Math.round(cpPos.r), b: Math.round(cpPos.b) } : null })); } catch (e) {}
   }
   var strokes = [], hist = [], redoH = [], cur = null, ver = 0, cacheKey = '';
   var cacheHasInk = true, cacheVerN = -1, cacheW = 0, cacheH = 0, cacheS = 1, cacheOX = 0, cacheOY = 0, rebuildT = 0;
@@ -2590,6 +2637,7 @@
   }
   function rlHidden(st) {                           // 定規に隠れている塗りか（隠れている塗りは、触っても、目数・つまみを出さない）
     if (!st || !st.p || !st.p.length || typeof MT === 'undefined' || !MT || typeof RL === 'undefined' || !RL) return false;
+    if (st.rsp || (typeof RSM !== 'undefined' && RSM)) return false;       // 自由定規で作成中の図形は、定規の下でも、選べる（作り目を囲んで置くと、つまみが出なかった）
     var xs = st.p.map(function (q) { return q[0]; }), ys = st.p.map(function (q) { return q[1]; });
     var mx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, my = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
     if (rulerIsOn(false)) {
@@ -2720,10 +2768,10 @@
     var wOff = !img || PEN.tool === 'cut' || (PEN.tool === 'select' && !tg0) || (PEN.tool === 'rect' || PEN.tool === 'tri' || PEN.tool === 'fan' || ((PEN.tool === 'dia' || PEN.tool === 'half' || PEN.tool === 'hex' || PEN.tool === 'free') || PEN.tool === 'lens' || PEN.tool === 'my' || PEN.tool === 'bucket' || PEN.tool === 'cellp' || PEN.tool === 'restore') || PEN.tool === 'ellipse') || (!!tg0 && isFillKind(tg0) && !holOf(tg0) && tg0.k !== 'x') || (!!tg0 && hasInner(tg0));       // 2026.12.08 ふちの太さを、つまみで直せる枠線（円の輪・四角・三角形）は、細・中・太のボタンを、使わない       // 四角・円（塗りつぶし）：太さは、使わない（文字は、大きさに使う）
     if (rvTool()) noUse = true;       // 復元マーカーの間は、色を選べない（色を塗らないので）
     var aOff = noUse || memoMode || (!!tg0 && isInk(tg0));                                            // メモペン・文字は、濃さを使わない（いつも100%）
-    var optKey = (wOff ? 'w' : '') + (noUse ? 'c' : '') + (aOff ? 'a' : '');
+    var tOff = noThick(), optKey = (tOff ? 't' : '') + (wOff ? 'w' : '') + (noUse ? 'c' : '') + (aOff ? 'a' : '');
     if (optKey !== updateCapSeg.k) {                                                                  // 変わった時だけ、書きかえる
       updateCapSeg.k = optKey;
-      $('mk-row-w').classList.toggle('off', wOff); Array.prototype.forEach.call(document.querySelectorAll('#mk-wseg .mk-w'), function (b) { b.disabled = wOff; });
+      $('mk-row-w').classList.toggle('off', wOff); Array.prototype.forEach.call(document.querySelectorAll('#mk-wseg .mk-w'), function (b) { b.disabled = wOff || (tOff && b.getAttribute('data-w') === '36'); });
       $('mk-row-a').classList.toggle('off', aOff); Array.prototype.forEach.call(document.querySelectorAll('#mk-aseg .mk-a'), function (b) { b.disabled = aOff; });
       $('mk-colors').classList.toggle('off', noUse); Array.prototype.forEach.call(document.querySelectorAll('#mk-colors .mk-dot'), function (b) { b.disabled = noUse; }); $('mk-custom').disabled = noUse;
     }
@@ -2825,7 +2873,7 @@
   ];
   function shapeOn(v) { if (v.indexOf('my:') === 0) return (PEN.tool === 'cut' ? PEN.cutShape === 'my' : PEN.tool === 'my') && PEN.myId === v.slice(3); if (PEN.tool === 'cut') return cutShapeFromV(v) === PEN.cutShape; return v === 'bucket' ? PEN.tool === 'bucket' : v === 'lens' ? PEN.tool === 'lens' : v === 'dia' ? PEN.tool === 'dia' : v === 'hex' ? PEN.tool === 'hex' : v === 'fan' ? PEN.tool === 'fan' : v === 'half-u' ? PEN.tool === 'half' : v === 'rect' ? PEN.tool === 'rect' : v === 'arrow' ? PEN.tool === 'arrow' : (v === 'tri-iso' || v === 'tri-equi') ? (PEN.tool === 'tri' && PEN.tri === v.slice(4)) : (v === 'arch-u' || v === 'arch-d') ? (PEN.tool === 'arch' && PEN.arch === v.slice(5)) : (PEN.tool === 'ellipse' && (v === 'oval') === !!PEN.oval); }
   function openShapePop() {
-    var g = $('sp-grid'); g.innerHTML = '';
+    var g = $('sp-grid'); g.innerHTML = ''; g.classList.remove('mtruler');
     SHAPE_LIST.forEach(function (it) {
       var src = $('mk-shapeseg').querySelector('[data-shape="' + it.v + '"]'), b = document.createElement('button');
       b.type = 'button'; b.className = 'sp-item' + (shapeOn(it.v) ? ' on' : ''); b.setAttribute('data-v', it.v);
@@ -3764,7 +3812,7 @@
   function fixImg() { return fixSrc || imgOrig; }
   function fixMirrorQ(q, W) { return [W - q[2], q[3], W - q[0], q[1], W - q[6], q[7], W - q[4], q[5]]; }       // 四隅（左上・右上・右下・左下）を、左右に映す（もとの画像の座標 ⇄ 反転した向きの座標。2回で、もとにもどる）
   var fixOv = $('fix-overlay'), fixCv = $('fix-cv'), fixCtx = fixCv.getContext('2d'), fixPts = null, fixDrag = -1, fixOff = [0, 0], fixV = { s: 1, ox: 0, oy: 0, w: 1, h: 1, d: 1 };
-  var FIX_HINT = '4つの丸を、編み図の角に合わせてください（2本指で、拡大・移動できます）';
+  var FIX_HINT = '<b class="fix-no">1</b>まず、4つの丸をマス目の角に合わせます<br><small>（2本指で、拡大・移動できます）</small>';
   var fixView = { zoom: 1, cx: 0, cy: 0 }, fixBase = 1, fixPad = { t: 0, b: 0 };       // 拡大の倍率／見ている中心（画像の点）／ぴったり全体が入る倍率／見出し・ボタンの、重なっている高さ
   function fixApplyView(w, h, d) {
     var sc = fixBase * fixView.zoom, scx = w / 2, scy = fixPad.t + (h - fixPad.t - fixPad.b) / 2;       // 画面の中心＝見出しとボタンの間の、真ん中
@@ -3865,7 +3913,7 @@
     if (rotK) { showNote('回転している間は、使えません。もとの向きにもどしてください'); return; }
     fixSrc = null; if (flipped) { try { fixSrc = flipImage(imgOrig); } catch (e) { fixSrc = null; } }       // 左右反転中は、反転した向きで開く
     fixPts = fixQ ? (fixSrc ? fixMirrorQ(fixQ, imgOrig.naturalWidth) : fixQ.slice()) : fixInitialQuad(); fixDrag = -1;
-    $('fix-reset').hidden = !fixQ; $('fix-sub').textContent = FIX_HINT;
+    $('fix-reset').hidden = !fixQ; $('fix-sub').innerHTML = FIX_HINT;
     $('fix-cols').value = fixC ? fixC[0] : ''; $('fix-rows').value = fixC ? fixC[1] : '';       // 手で入れた数だけ、入れておく（自動で見つけた数は、入れない。引き継いで、まちがえないため）
     $('fix-cols').placeholder = (grid && !fixC) ? ('いま ' + (grid.i1 - grid.i0)) : '例 25'; $('fix-rows').placeholder = (grid && !fixC) ? ('いま ' + (grid.j1 - grid.j0)) : '例 30';
     setFixGrid(!!($('fix-cols').value || $('fix-rows').value));       // 数が入っている時だけ、入力欄を、開いておく
@@ -3950,7 +3998,7 @@
     for (i = 0; i < 4; i++) { var q = fixToScr(fixPts[i * 2], fixPts[i * 2 + 1]), dd = Math.hypot(q[0] - pt.x, q[1] - pt.y); if (dd < bd) { bd = dd; best = i; } }
     if (best >= 0) {                                 // 丸に触れた：丸を動かす
       var hp = fixToScr(fixPts[best * 2], fixPts[best * 2 + 1]); fixOff = [hp[0] - pt.x, hp[1] - pt.y];       // 指と丸の、ずれ：触れた時に、丸が、ぱっと動かないように
-      fixDrag = best; fixMode = 'handle'; $('fix-sub').textContent = FIX_HINT;
+      fixDrag = best; fixMode = 'handle'; $('fix-sub').innerHTML = FIX_HINT;
     } else { fixMode = 'pan'; fixLast = pt; }        // 丸のない所：画面を動かす
     fixDraw();
   });
@@ -4188,7 +4236,7 @@
     var ay = gY(j + 0.5);
     var i0 = gCellI(ga[0]), i1 = gCellI(gb[0]), right = gb[0] >= ga[0], A, B;
     if (cur.cap === 'f') { A = right ? gX(i0) : gX(i0 + 1); B = right ? gX(i1 + 1) : gX(i1); cur.w = gY(j + 1) - gY(j); }       // ぴったり：太さも、マスの高さに
-    else { A = gX(i0 + 0.5); B = gX(i1 + 0.5); cur.w = cur.w0 || cur.w; }
+    else { A = gX(i0 + 0.5); B = gX(i1 + 0.5); cur.w = Math.min(cur.w0 || cur.w, gY(j + 1) - gY(j)); }
     cur.p[0] = gFrom([A, ay]); cur.p[1] = gFrom([B, ay]); cur.rsg = 1;
   }
   function rsPt(es, q, w) { var r = rsNear(es, q); return r ? [r.pt[0] + r.n[0] * w / 2, r.pt[1] + r.n[1] * w / 2] : q; }       // ふちの上の点を、線の太さの半分だけ、外がわにずらす（定規の下に、線がかくれない）
@@ -4413,10 +4461,10 @@
         cur.w = cur.w0 || cur.w;
         if (cj1 === sc0[1] || (ci1 !== sc0[0] && Math.abs(qg[0] - ax) >= Math.abs(qg[1] - ay))) {       // 横（マス目では、斜めにしない：大きく動かした方へ、まっすぐ）
           if (flat) { cur.p[0] = gFrom([gX(Math.min(sc0[0], ci1)), ay]); cur.p[1] = gFrom([gX(Math.max(sc0[0], ci1) + 1), ay]); cur.w = gY(sc0[1] + 1) - gY(sc0[1]); }
-          else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom([gX(ci1 + 0.5), ay]); }
+          else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom([gX(ci1 + 0.5), ay]); cur.w = Math.min(cur.w, gY(sc0[1] + 1) - gY(sc0[1])); }
         } else {                                                                                             // 縦
           if (flat) { cur.p[0] = gFrom([ax, gY(Math.min(sc0[1], cj1))]); cur.p[1] = gFrom([ax, gY(Math.max(sc0[1], cj1) + 1)]); cur.w = gX(sc0[0] + 1) - gX(sc0[0]); }
-          else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom([ax, gY(cj1 + 0.5)]); }
+          else { cur.p[0] = gFrom([ax, ay]); cur.p[1] = gFrom([ax, gY(cj1 + 0.5)]); cur.w = Math.min(cur.w, gX(sc0[0] + 1) - gX(sc0[0])); }
         }
         return;
       }
@@ -4484,7 +4532,7 @@
     if (c >= 0 && n > 0 && MT.rounds[c].length) {       // 立体的な定規：四角は四角定規と、円は円定規と、同じ作り。ほかの形は、形でくり抜いた線の重ね描き
       var P3 = mtShift(MT.rounds[c]), gb = mtBox(P3), gl = toScr(gb.x0, gb.y0), gr = toScr(gb.x1, gb.y1), bw = gr[0] - gl[0], bh = gr[1] - gl[1], hx = rlBase(rcolOf(P3));
       var isRect = P3.length === 4 && P3.every(function (q) { var a = toScr(q[0], q[1]); return (Math.abs(a[0] - gl[0]) < 1 || Math.abs(a[0] - gr[0]) < 1) && (Math.abs(a[1] - gl[1]) < 1 || Math.abs(a[1] - gr[1]) < 1); });
-      var isCirc = !isRect && Math.abs(bw - bh) <= 0.03 * Math.max(bw, bh) && P3.every(function (q) { var a = toScr(q[0], q[1]); return Math.abs(Math.hypot(a[0] - (gl[0] + gr[0]) / 2, a[1] - (gl[1] + gr[1]) / 2) - bw / 2) <= 0.03 * bw; });
+      var isCirc = !isRect && Math.abs(bw - bh) <= 0.004 * Math.max(bw, bh) && P3.every(function (q) { var a = toScr(q[0], q[1]); return Math.abs(Math.hypot(a[0] - (gl[0] + gr[0]) / 2, a[1] - (gl[1] + gr[1]) / 2) - bw / 2) <= 0.004 * bw; });       // きれいな円の時だけ（ゆるい波やお花の形は、丸にしない）
       var upOn = MT.up && c > 0;       // 「下の段も塗る」：いまの段までの、下の段の形を、全部あわせて、塗ったままにする（松編み・フリルなど、下から上へ編む編み図用）
       if (upOn && PEN.rulerSplit) { for (var ui2 = 0; ui2 <= c; ui2++) { var up1 = MT.rounds[ui2] && mtShift(MT.rounds[ui2]); if (!up1 || up1.length < 3) continue; var ub1 = mtBox(up1), ul1 = toScr(ub1.x0, ub1.y0), ur1 = toScr(ub1.x1, ub1.y1); h += rl3dPoly('mp' + ui2, mtPath(up1, true) + mtHole(ui2), rlBase(rcolOf(up1)), Math.min(ur1[0] - ul1[0], ur1[1] - ul1[1])); } }       // 「下の段も塗る」＋「段ごと」：下の段も、その段の色で塗る（かさなった所は、上の段の色が、うっすら重なる）
       else if (upOn) { var ud = ''; for (var ui = 0; ui <= c; ui++) { var up0 = mtShift(MT.rounds[ui]); if (!up0 || up0.length < 3) continue; var us = up0.map(function (q) { return toScr(q[0], q[1]); }), ua = 0; for (var uk = 0; uk < us.length; uk++) { var u1 = us[uk], u2 = us[(uk + 1) % us.length]; ua += u1[0] * u2[1] - u2[0] * u1[1]; } if (ua < 0) us.reverse(); ud += 'M' + us.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z'; } h += rl3dPoly('mp', mtPath(P3, true), hx, Math.min(bw, bh), ud); }       // 向きをそろえて、ひとつの形にする（かさなった所が、濃くならず、穴もあかない）
@@ -4496,14 +4544,15 @@
     if (c >= 0 && n > 0 && P3 && P3.length) {       // 図形で塗った四角と、見分けられるように、定規の形の「中」に、段の名前（文字だけ）を出す。文字の大きさは、段が変わっても一定：編み図の大きさを基準にして、画面を拡大・縮小すると、編み図と同じ割合で変わる（形が細い時だけ、高さにおさまるよう小さくする／7pxより小さくはしない）。形が細すぎる時だけ、外に、しっぽつきで出す
       for (var lk = upOn ? 0 : c; lk <= c; lk++) {       // 「下の段も塗る」の時は、下の段にも、何段目かを出す
       var P4 = lk === c ? P3 : (MT.rounds[lk] && mtShift(MT.rounds[lk])); if (!P4 || P4.length < 3) continue;
-      var lbT = mtLabel(lk), lbB = mtBox(P4), lbP = toScr(lbB.x0, lbB.y0), lbQ = toScr(lbB.x1, lbB.y1), shH = lbQ[1] - lbP[1], fs = Math.max(7, Math.min(Math.max(img.naturalWidth, img.naturalHeight) * 0.018 * scale, shH * 0.42)), lbW = lbT.length * fs * 0.95, pad = fs * 0.7;
+      var lbT = mtLabel(lk), lbB = mtBox(P4), lbP = toScr(lbB.x0, lbB.y0), lbQ = toScr(lbB.x1, lbB.y1), shH = lbQ[1] - lbP[1], fs = Math.max(11, Math.min(Math.max(img.naturalWidth, img.naturalHeight) * 0.018 * scale, shH * 0.42)), lbW = lbT.length * fs * 0.95, pad = fs * 0.7;
       if (shH >= 13 && lbQ[0] - lbP[0] >= lbW + pad * 2) {
         var cy = (lbP[1] + lbQ[1]) / 2, sp = P4.map(function (q) { return toScr(q[0], q[1]); }), mx = Infinity;       // 真ん中の高さで、形のいちばん左の端を探す（楕円・三角でも、中に入るように）
         for (var k = 0; k < sp.length; k++) { var a = sp[k], b2 = sp[(k + 1) % sp.length]; if ((a[1] <= cy && b2[1] >= cy) || (b2[1] <= cy && a[1] >= cy)) { var dy = b2[1] - a[1], xx = dy ? a[0] + (b2[0] - a[0]) * (cy - a[1]) / dy : Math.min(a[0], b2[0]); mx = Math.min(mx, xx); } }
         var lbX = (isFinite(mx) ? mx : lbP[0]) + pad;
         if (lbX + lbW > lbQ[0] - pad) lbX = (lbP[0] + lbQ[0] - lbW) / 2;
         var ctr = MT.fnd && lk === 0;       // 作り目だけは、形の真ん中に出す
-        h += '<text x="' + (ctr ? (lbP[0] + lbQ[0]) / 2 : lbX).toFixed(1) + '"' + (ctr ? ' text-anchor="middle"' : '') + ' y="' + (cy + fs * 0.36).toFixed(1) + '" font-size="' + fs.toFixed(1) + '" font-weight="500" fill="' + rlTextCol(rcolOf(P4)) + '" style="font-family:\'Zen Maru Gothic\',sans-serif">' + lbT + '</text>';
+        var tw = lbT.length * fs, tx0 = ctr ? (lbP[0] + lbQ[0] - tw) / 2 : lbX;       // 定規の色の上でも読めるように、白い下地に、こい文字
+        h += '<rect x="' + (tx0 - fs * 0.45).toFixed(1) + '" y="' + (cy - fs * 0.78).toFixed(1) + '" width="' + (tw + fs * 0.9).toFixed(1) + '" height="' + (fs * 1.56).toFixed(1) + '" rx="' + (fs * 0.78).toFixed(1) + '" fill="#FFFFFF" fill-opacity="0.92"/><text x="' + (tx0 + tw / 2).toFixed(1) + '" text-anchor="middle" y="' + (cy + fs * 0.36).toFixed(1) + '" font-size="' + fs.toFixed(1) + '" font-weight="700" fill="#4A3238" style="font-family:\'Zen Maru Gothic\',sans-serif">' + lbT + '</text>';
       } else if (lk === c) {       // せまくて入らない時の吹き出しは、いまの段だけ
         var lbW2 = lbT.length * 11 + 14, lbQ2 = toScr(lbB.x0, lbB.y1), lbH2 = 18, lbX2 = Math.max(4, Math.min(lbP[0], window.innerWidth - lbW2 - 4)), up = lbP[1] - lbH2 - 7 >= 70;
         var lbY2 = up ? lbP[1] - lbH2 - 7 : lbQ2[1] + 7, tx = Math.min(lbX2 + lbW2 - 12, Math.max(lbX2 + 12, lbP[0] + 8)), tailY = up ? lbP[1] : lbQ2[1], baseY = up ? lbY2 + lbH2 : lbY2;
@@ -4561,21 +4610,22 @@
   function mtSet(k, poly) { if (k === 'p') MT.pendShape = poly; else if (k === 'o') MT.pend = [poly]; else { var oc1 = MT.rounds[k] && MT.rounds[k].col; if (oc1) poly.col = oc1; MT.rounds[k] = poly; } }
   /* ---------- 定規モード：「なぞる」以外の図形は、ふつうの図形のように、ペタペタ貼れる（赤い点線のつまみは、「なぞる」だけ）。貼った図形は、✓決定で、まとめて1段にする（重なった図形は、1つの形・色ちがいは、色ごとに1段） ---------- */
   var RSM = null, RSM_LIST = [], RSM_NOTED = false;       // RSM：いま、貼っている最中の、ふつうの図形の道具に、一時的に切りかえている間。RSM_LIST：貼った（まだ決定していない）図形
-  var RSM_TOOLS = { rect: ['rect'], circle: ['ellipse', 0], ellipse: ['ellipse', 1], tri: ['tri', 'iso'], 'tri-equi': ['tri', 'equi'], diamond: ['dia'], hex: ['hex'], half: ['half'], lens: ['lens'], fan: ['fan'] };
+  var RSM_TOOLS = { rect: ['rect'], circle: ['ellipse', 0], ellipse: ['ellipse', 1], tri: ['tri', 'iso'], 'tri-equi': ['tri', 'equi'], diamond: ['dia'], hex: ['hex'], half: ['half'], arch: ['arch'], lens: ['lens'], fan: ['fan'] };
   function rsmN() { RSM_LIST = strokes.filter(function (o) { return o.rsp; }); return RSM_LIST.length; }       // 目印（rsp）は、図形本体につける：動かす・大きさを変えると、図形が置きかわっても、決定待ちのまま
   function rsmEnter(e) {                            // 触れ始め：定規モードで、図形を選んでいる時は、その図形の道具（塗りつぶし・定規の色）に、この1回の操作だけ、切りかえる。true＝切りかえた
     if (RSM) rsmLeave();
     if (!(MT.on && MT.img === img && PEN.tool === 'ruler' && MT.how === 'shape' && !MT.pendShape && !MT.pend.length && mtDrawing())) return false;
     var m = RSM_TOOLS[MT.shape]; if (!m) return false;
     if (!MT.manual && MT.sel >= MT.rounds.length && !rsmN() && !MT.pend.length) rlAuto();       // 新しい段を貼り始める：色は、左から順に、自動
-    RSM = { tool: PEN.tool, tri: PEN.tri, oval: PEN.oval, sring: PEN.sring, color: PEN.color, n: strokes.length };
+    RSM = { tool: PEN.tool, tri: PEN.tri, oval: PEN.oval, sring: PEN.sring, arch: PEN.arch, color: PEN.color, n: strokes.length };
+    if (MT.shape === 'arch') PEN.arch = 'u';
     PEN.tool = m[0]; if (m[0] === 'tri') PEN.tri = m[1]; if (m[0] === 'ellipse') PEN.oval = !!m[1]; PEN.sring = false; PEN.color = PEN.rulerColor || PEN.color;
     return true;
   }
   function rsmLeave() {                             // 操作が終わった：道具・色を、定規にもどす。貼った図形は、決定待ちの一覧に入れる
     if (!RSM) return; var m = RSM; RSM = null;
-    PEN.tool = m.tool; PEN.tri = m.tri; PEN.oval = m.oval; PEN.sring = m.sring; PEN.color = m.color;
-    if (!m.sel) for (var i = m.n; i < strokes.length; i++) if (strokes[i] && ['f', 'r', 'e'].indexOf(strokes[i].k) >= 0) { strokes[i].rsp = 1; RSM_LIST.push(strokes[i]); }       // 塗った形（多角形・四角・円）だけ
+    PEN.tool = m.tool; PEN.tri = m.tri; PEN.oval = m.oval; PEN.sring = m.sring; PEN.arch = m.arch; PEN.color = m.color;
+    if (!m.sel) for (var i = m.n; i < strokes.length; i++) if (strokes[i] && (['f', 'r', 'e'].indexOf(strokes[i].k) >= 0 || (MT.shape === 'arch' && strokes[i].k === 'p'))) { strokes[i].rsp = 1; RSM_LIST.push(strokes[i]); }       // 塗った形（多角形・四角・円）だけ
     if (RSM_LIST.length && !RSM_NOTED) { RSM_NOTED = true; showNote('置いた図形は、「決定」で、1段になります'); }
     syncUI(); rulerSync(); requestDraw(false);
   }
@@ -4595,7 +4645,7 @@
     return (MT.sel < n && MT.rounds[MT.sel] && MT.rounds[MT.sel].length) ? MT.sel : -1;
   }
   function rlBelongs(o, i) {                          // その段の、元の塗りか（定規にした塗りで、色が同じで、段の枠と重なっている）
-    var poly = MT.rounds[i]; if (!o || !o.rsrc || o.rsp || !poly || !poly.length || ['f', 'r', 'e', 'g'].indexOf(o.k) < 0) return false;
+    var poly = MT.rounds[i]; if (!o || !o.rsrc || o.rsp || !poly || !poly.length || ['f', 'r', 'e', 'g', 'p'].indexOf(o.k) < 0) return false;
     if (poly.col && String(o.c).toUpperCase() !== String(poly.col).toUpperCase()) return false;
     var b = mtBox(poly), F = frameOf(o); return F.maxX >= b.x0 - 4 && F.minX <= b.x1 + 4 && F.maxY >= b.y0 - 4 && F.minY <= b.y1 + 4;
   }
@@ -4611,7 +4661,7 @@
   function rlEditItems() {                            // 前の段にもどって、元の塗り（図形）を選んでいる時：その段を、選んだ図形で、おきかえるための一覧
     if (!MT.on || PEN.tool !== 'ruler' || rlBackIdx() < 0) return null;
     var it = grp ? grp.items : (selStroke ? [selStroke] : null); if (!it || !it.length) return null;
-    for (var i = 0; i < it.length; i++) { var o = it[i]; if (o.rsp || !o.rsrc || ['f', 'r', 'e', 'g'].indexOf(o.k) < 0) return null; }
+    for (var i = 0; i < it.length; i++) { var o = it[i]; if (o.rsp || !o.rsrc || ['f', 'r', 'e', 'g', 'p'].indexOf(o.k) < 0) return null; }
     return it.slice();
   }
   function rsmCommit() { rsmN(); var items = RSM_LIST.slice(); items.forEach(function (o) { delete o.rsp; }); RSM_LIST = []; clearSel(); if (items.length) toRuler(items); else rulerSync(); }
@@ -4742,7 +4792,7 @@
       var hs = toScr(MT.fan.R[0], MT.fan.R[1]);
       if (Math.hypot(hs[0] - e.clientX, hs[1] - e.clientY) <= 26) { MT.pend.splice(MT.pend.indexOf(MT.fan.rp), 1); MT.fanAdj = true; mode = 'mtrace'; MT.pid = e.pointerId; MT.cur = [MT.fan.rs, q]; requestDraw(false); return true; }
     }
-    if (mtDrawing()) { if (outsideImg(e)) return false; if (!MT.manual && MT.sel >= MT.rounds.length && !MT.pend.length && !MT.pendShape) rlAuto(); mode = 'mtrace'; MT.pid = e.pointerId; MT.cur = (MT.how === 'shape' || MT.how === 'fan') ? [q, q] : [mtSnapPt(q, 11)]; MT.raw = [q]; requestDraw(false); return true; }
+    if (mtDrawing()) { if (outsideImg(e)) return false; if (!MT.manual && MT.sel >= MT.rounds.length && !MT.pend.length && !MT.pendShape) rlAuto(); mode = 'mtrace'; MT.pid = e.pointerId; MT.rad = e.pointerType === 'touch' ? 18 : 11; MT.cur = (MT.how === 'shape' || MT.how === 'fan') ? [q, q] : [mtSnapPt(q, MT.rad)]; MT.raw = [q]; requestDraw(false); return true; }
     return false;
   }
   function mtDense(poly) {                         // 形の点を、細かくする（四角などの角は、のこす）。ひっぱる時に、なめらかに動かすため
@@ -4776,6 +4826,8 @@
     if (kind === 'tri-equi') { var bw = Math.min(x1 - x0, (y1 - y0) / 0.8660254), th = bw * 0.8660254; return [[cx, y1 - th], [cx + bw / 2, y1], [cx - bw / 2, y1]]; }       // 正三角形：底が下、枠に入る、いちばん大きいもの
     if (kind === 'hex') return hexPtsBox(x0, y0, x1, y1);       // 六角形
     if (kind === 'half') { var hs = {}; halfFromBox(hs, [x0, y0], [x1, y1]); return hs.p; }       // 半円（面）
+    if (kind === 'fan') { var fs = {}; fanFromBox(fs, [x0, y1], [x1, y0]); return fs.p; }       // 扇形（修正で、形を変える時）
+    if (kind === 'arch') { var th = Math.min(PEN.width / scale, Math.min(a, y1 - y0) * 0.8); for (i = 0; i <= 24; i++) { t = Math.PI * i / 24; out.push([cx - a * Math.cos(t), y1 - (y1 - y0) * Math.sin(t)]); } for (i = 24; i >= 0; i--) { t = Math.PI * i / 24; out.push([cx - (a - th) * Math.cos(t), y1 - (y1 - y0 - th) * Math.sin(t)]); } return out; }       // 半円（ふち）：帯の形（ネット編みなど）
     if (kind === 'lens') { var ls = {}; lensFromBox(ls, [x0, y0], [x1, y1]); return ls.p; }       // 玉編み
     var sk = stadCore(a, b), sr = sk[2], sn = 18;       // 楕円：図形モードの楕円と同じ形（半円＋長方形＋半円）
     if (sk[0] >= sk[1]) { for (i = 0; i <= sn; i++) { t = -Math.PI / 2 + i / sn * Math.PI; out.push([cx + sk[0] + sr * Math.cos(t), cy + sr * Math.sin(t)]); } for (i = 0; i <= sn; i++) { t = Math.PI / 2 + i / sn * Math.PI; out.push([cx - sk[0] + sr * Math.cos(t), cy + sr * Math.sin(t)]); } }
@@ -4833,7 +4885,7 @@
     });
     e1 /= n; e2 /= n; e3 /= n;
     var best = Math.min(e1, e2, e3), out = [], i, t;
-    return mtOutward(mtSmooth(c));       // なぞる：円・四角・ひし形には、そろえない（花びらなどの、曲線を、そのまま、なめらかにする。きれいな円・四角は、形の入れ方の「円」「四角」で）
+    return mtEven(mtOutward(mtSmooth(c)));       // なぞる：円・四角・ひし形には、そろえない（花びらなどの、曲線を、そのまま、なめらかにする。きれいな円・四角は、形の入れ方の「円」「四角」で）
     if (best > 0.09) return mtSmooth(c);
     if (best === e1) { if (Math.abs(a - b) / Math.max(a, b) < 0.08) { a = b = (a + b) / 2; } for (i = 0; i < 72; i++) { t = i / 72 * Math.PI * 2; out.push([cx + a * Math.cos(t), cy + b * Math.sin(t)]); } }
     else if (best === e2) { out = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
@@ -4901,9 +4953,32 @@
     var len = 0, i, k, q, o; for (i = 1; i < raw.length; i++) len += Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]);
     var m = Math.max(12, Math.min(500, Math.round(len / 2.5))); q = resamplePath(raw, m);
     for (k = 0; k < 3; k++) { o = q.slice(); for (i = 1; i < q.length - 1; i++) o[i] = [q[i - 1][0] * 0.25 + q[i][0] * 0.5 + q[i + 1][0] * 0.25, q[i - 1][1] * 0.25 + q[i][1] * 0.5 + q[i + 1][1] * 0.25]; q = o; }
-    var sn = q.map(function (p, j) { return (j === 0 || j === q.length - 1) ? (j === 0 ? snapped[0] : snapped[snapped.length - 1]) : mtSnapPt(p, 11); });
+    var sn = q.map(function (p, j) { return (j === 0 || j === q.length - 1) ? (j === 0 ? snapped[0] : snapped[snapped.length - 1]) : mtSnapPt(p, MT.rad || 11); });
+    sn = mtCalm(q, sn);       // 記号の間で、あちこちに吸いついて、ギザギザになるのを防ぐ
     for (k = 0; k < 2; k++) { o = sn.slice(); for (i = 1; i < sn.length - 1; i++) o[i] = [sn[i - 1][0] * 0.2 + sn[i][0] * 0.6 + sn[i + 1][0] * 0.2, sn[i - 1][1] * 0.2 + sn[i][1] * 0.6 + sn[i + 1][1] * 0.2]; sn = o; }       // 吸いついたあとの、小さなガタつきを、軽くならす（線から、はなれすぎない）
     return sn;
+  }
+  function mtCalm(q, sn) {                          // 吸いついて「ずれた量」を、前後でならす（急に飛んだ点は、まわりに合わせる）。なぞった形は、そのまま。はしの点は、動かさない
+    var n = q.length, H = Math.min(8, Math.floor((n - 1) / 4)); if (H < 1) return sn;
+    var d = q.map(function (p, i) { return [sn[i][0] - p[0], sn[i][1] - p[1]]; }), med = function (a, i, k) { var v = [], j; for (j = Math.max(0, i - H); j <= Math.min(n - 1, i + H); j++) v.push(a[j][k]); v.sort(function (x, y) { return x - y; }); return v[v.length >> 1]; };
+    var m = d.map(function (p, i) { return [med(d, i, 0), med(d, i, 1)]; });
+    return q.map(function (p, i) {
+      if (i === 0 || i === n - 1) return [p[0] + m[i][0], p[1] + m[i][1]];
+      var x = 0, y = 0, c = 0, j, h = Math.min(H, i, n - 1 - i); for (j = i - h; j <= i + h; j++) { x += m[j][0]; y += m[j][1]; c++; }
+      return [p[0] + x / c, p[1] + y / c];
+    });
+  }
+  function mtEven(poly) {                           // とじた輪の、細かい波だけを、ならす（花びらなどの、大きい凹凸は、のこる）
+    var q = poly, n = q.length, k, i, o, K = Math.round(Math.pow(n * 0.012, 2) * 2); if (n < 30) return q;
+    for (k = 0; k < K; k++) { o = []; for (i = 0; i < n; i++) { var a = q[(i + n - 1) % n], b = q[i], c = q[(i + 1) % n]; o.push([a[0] * 0.25 + b[0] * 0.5 + c[0] * 0.25, a[1] * 0.25 + b[1] * 0.5 + c[1] * 0.25]); } q = o; }
+    var A = 0; for (i = 0; i < n; i++) { var u = q[i], v = q[(i + 1) % n]; A += u[0] * v[1] - v[0] * u[1]; } if (Math.abs(A) < 1) return q;
+    var nm = q.map(function (p, j) { var pa = q[(j + n - 2) % n], pb = q[(j + 2) % n], tx = pb[0] - pa[0], ty = pb[1] - pa[1], L = Math.hypot(tx, ty) || 1; return A > 0 ? [ty / L, -tx / L] : [-ty / L, tx / L]; });
+    var W = Math.max(2, Math.round(n * 0.045)), ring = function (arr, fn) { return arr.map(function (x, j) { var v = [], k2; for (k2 = -W; k2 <= W; k2++) v.push(arr[(j + k2 + n) % n]); return fn(v); }); };
+    var out = q.map(function (p, j) { return Math.max(0, (poly[j][0] - p[0]) * nm[j][0] + (poly[j][1] - p[1]) * nm[j][1]); });       // ならして内側に入った分は、外へ戻す（記号を、定規の中に、しまう）
+    out = ring(ring(out, function (v) { return Math.max.apply(null, v); }), function (v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; });
+    var r = q.map(function (p, j) { return [p[0] + nm[j][0] * (out[j] + 2), p[1] + nm[j][1] * (out[j] + 2)]; });
+    for (k = 0; k < 10; k++) { o = []; for (i = 0; i < n; i++) { var a1 = r[(i + n - 1) % n], b1 = r[i], c1 = r[(i + 1) % n]; o.push([a1[0] * 0.25 + b1[0] * 0.5 + c1[0] * 0.25, a1[1] * 0.25 + b1[1] * 0.5 + c1[1] * 0.25]); } r = o; }       // 仕上げに、かるくならす（つなぎ目の小さな折れも消す）
+    return r;
   }
   function mtFinish() {                             // 1本なぞり終わり。図形は、すぐ記憶。なぞりは、✓で「この段は、なぞり終わり」と決めるまで、ためておく（途切れても、つづけられる）
     var c = MT.cur; MT.cur = null; MT.pid = null; MT.rs = [];
@@ -5003,21 +5078,24 @@
     if (RL.img !== img) { RL.img = img; RL.h = 120 / scale; RL.y = (window.innerHeight * 0.45 - offsetY) / scale; }       // 新しい画像：いま見えている画面の、まん中あたりに出す（高さは約120px）
     RL.on = true; rulerLinkSync(); requestDraw(false);
   }
-  var RL_RAINBOW = { '#FF4F7B': '#D8667E', '#FF9F1C': '#E8955A', '#FFF200': '#D9B13F', '#7DFF3C': '#62B592', '#2EDBFF': '#5E9DD6', '#7A8CFF': '#8A84D8', '#D45BFF': '#B576C6' };       // 定規の色：蛍光ペンの7色は、編み図ルーラーの定規と同じ7色（赤・橙・黄・緑・青・藍・紫）に変えて使う（好きな色は、そのまま）
+  var RL_RAINBOW = { '#FF4F7B': '#A8707C', '#FF9F1C': '#AD7A62', '#FFF200': '#A88B5E', '#7DFF3C': '#76887A', '#2EDBFF': '#66798A', '#7A8CFF': '#7A7B98', '#D45BFF': '#8A7896' };       // 定規の色：蛍光ペンの7色は、くすみのない澄んだ7色（赤・橙・黄・緑・青・藍・紫）に変えて使う（2026.12.31。好きな色は、そのまま）
   var RL_ORDER = Object.keys(RL_RAINBOW);       // 色の丸の、左から順（7色）。段を決めるたびに、この順で、自動で、次の色になる（くり返し）
   function rcolOf(poly) { return PEN.rulerSplit ? ((poly && poly.col) || PEN.rulerOne) : PEN.rulerOne; }       // 板の色：「段ごと」＝その段の色／「ひと色」＝選んだ1色       // 段の色（保存してない古い段は、いまの定規の色）
-  function rlAuto() { var c = RL_ORDER[MT.rounds.length % RL_ORDER.length]; if (String(PEN.rulerColor).toUpperCase() === c) return; PEN.rulerColor = c; saveSt(); syncUI(); }       // 次に作る段の色：左から数えて、段の数番目
+  var RL_MOCHA = '#50453F', RL_FREE = ['#A8707C', '#76887A', '#8A7896', '#A88B5E', '#66798A'];       // 直線定規・1段定規＝モカ1色／自由定規＝5色（ローズ・セージ・ラベンダー・キャメル・ブルーグレー）。ほかは「好きな色」
+  function rlAuto() { var c = RL_FREE[MT.rounds.length % RL_FREE.length]; if (String(PEN.rulerColor).toUpperCase() === c) return; PEN.rulerColor = c; saveSt(); syncUI(); }       // 次に作る段の色：左から数えて、段の数番目
   function rlBuilding() { return !!(rsmN() || MT.pend.length || MT.pendShape || MT.cur); }
-  function rlShowC() {                                 // 色の丸に見せる色：貼って（描いて）いる最中＝いま作っている段の色／段を直している間＝その段の色（ひと色の時は、板の色）／ふだん＝次の段の色（ひと色の時は、板の色）
+  function rlShowC() { return rlBase(rlShowC0()); }
+  function rlShowC0() {                                 // 色の丸に見せる色：貼って（描いて）いる最中＝いま作っている段の色／段を直している間＝その段の色（ひと色の時は、板の色）／ふだん＝次の段の色（ひと色の時は、板の色）
     if (!MT.on) return PEN.rulerOne;
     if (rlBuilding()) return PEN.rulerColor;
     if (MT.sel < MT.rounds.length && MT.rounds[MT.sel] && MT.rounds[MT.sel].length) return PEN.rulerSplit ? (MT.rounds[MT.sel].col || PEN.rulerOne) : PEN.rulerOne;
     return PEN.rulerSplit ? PEN.rulerColor : PEN.rulerOne;
   }
-  var RL_ALPHA = 0.58;      // 定規の濃さ（2026.11.29に、0.7から0.58へ。0.8→0.7→0.58と、だんだん薄く）。枠線の濃さは min(1, 濃さ×1.6)
+  var RL_ALPHA = 0.68;      // 定規の濃さ（2026.12.31に、0.52から0.68へ。直線定規・1段定規のモカ0.7と、トーンをそろえる）。枠線の濃さは min(1, 濃さ×1.6)
+  function rlA(hex) { return String(hex).toUpperCase() === RL_MOCHA ? 0.7 : RL_ALPHA; }      // 直線定規・1段定規の初期の色（こいモカグレー）だけ、こく見せる
   /* ---------- 立体の定規（編み図ルーラーの applyRulerStyle／applyBox／applyCircle と同じ作り：外がわの光・本体＋枠線・縁の白い光） ---------- */
   function rl3dRect(p, x, y, ow, oh, hex) {         // 四角（直線定規・四角の形）：上下左右の4枚のグラデーションを、角丸でくり抜く。(x,y) は、左上の位置
-    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, la = Math.min(1, RL_ALPHA * 1.6);
+    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, la = Math.min(1, rlA(hex) * 1.6);
     var rad = Math.min(8, ow / 3, oh / 3), hl = Math.min(12, ow / 3, oh / 3);
     var gr = function (id, x1, y1, x2, y2) { return '<linearGradient id="' + p + id + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"><stop offset="0%" stop-color="rgba(255,255,255,0.22)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></linearGradient>'; };
     return '<defs>' + gr('t', 0, 0, 0, 1) + gr('b', 0, 1, 0, 0) + gr('l', 0, 0, 1, 0) + gr('r', 1, 0, 0, 0) +
@@ -5025,7 +5103,7 @@
       '<clipPath id="' + p + 'c"><rect x="0" y="0" width="' + ow + '" height="' + oh + '" rx="' + rad + '" ry="' + rad + '"/></clipPath></defs>' +
       '<g transform="translate(' + x + ',' + y + ')">' +
       '<rect x="0" y="0" width="' + ow + '" height="' + oh + '" rx="' + rad + '" ry="' + rad + '" fill="rgba(' + r + ',' + g + ',' + b + ',0.28)" filter="url(#' + p + 'g)"/>' +
-      '<rect x="0" y="0" width="' + ow + '" height="' + oh + '" rx="' + rad + '" ry="' + rad + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + RL_ALPHA + ')" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5"/>' +
+      '<rect x="0" y="0" width="' + ow + '" height="' + oh + '" rx="' + rad + '" ry="' + rad + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + rlA(hex) + ')" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5"/>' +
       '<g clip-path="url(#' + p + 'c)">' +
       '<path fill="url(#' + p + 't)" d="M' + rad + ',0 H' + (ow - rad) + ' Q' + ow + ',0 ' + ow + ',' + rad + ' V' + hl + ' H0 V' + rad + ' Q0,0 ' + rad + ',0 Z"/>' +
       '<path fill="url(#' + p + 'b)" d="M0,' + (oh - hl) + ' H' + ow + ' V' + (oh - rad) + ' Q' + ow + ',' + oh + ' ' + (ow - rad) + ',' + oh + ' H' + rad + ' Q0,' + oh + ' 0,' + (oh - rad) + ' Z"/>' +
@@ -5034,23 +5112,23 @@
       '</g></g>';
   }
   function rl3dCircle(p, cx, cy, R, hex) {          // 円（円の形）：縁だけに、放射状のグラデーション
-    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, la = Math.min(1, RL_ALPHA * 1.6);
+    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, la = Math.min(1, rlA(hex) * 1.6);
     var hiW = Math.min(R * 0.22, 12), st = Math.max(0, (1 - hiW / R) * 100);
     return '<defs><radialGradient id="' + p + 'h" cx="50%" cy="50%" r="50%"><stop offset="' + st + '%" stop-color="rgba(255,255,255,0)"/><stop offset="100%" stop-color="rgba(255,255,255,0.22)"/></radialGradient>' +
       '<filter id="' + p + 'g" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="rgba(' + r + ',' + g + ',' + b + ',0.28)" filter="url(#' + p + 'g)"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + RL_ALPHA + ')" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + rlA(hex) + ')" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5"/>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="url(#' + p + 'h)"/>';
   }
   function rl3dPoly(p, d, hex, gm, dFill) {                 // 自由な形（楕円・三角・なぞった形など）：形でくり抜いた白い線を、重ねて、縁のグラデーションに近づける（四角・円と、同じ値）
-    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, la = Math.min(1, RL_ALPHA * 1.6), hl = Math.max(1.5, Math.min(12, gm / 3));
+    var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, la = Math.min(1, rlA(hex) * 1.6), hl = Math.max(1.5, Math.min(12, gm / 3));
     return '<defs><filter id="' + p + 'g" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="' + p + 'c"><path d="' + d + '" clip-rule="evenodd"/></clipPath></defs>' +
       '<path fill-rule="evenodd" d="' + (dFill || d) + '" fill="rgba(' + r + ',' + g + ',' + b + ',0.28)" filter="url(#' + p + 'g)"/>' +
-      (dFill ? '<path d="' + dFill + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + RL_ALPHA + ')"/><path d="' + d + '" fill="none" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5" stroke-linejoin="round"/>' : '<path fill-rule="evenodd" d="' + d + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + RL_ALPHA + ')" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5" stroke-linejoin="round"/>') +
+      (dFill ? '<path d="' + dFill + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + rlA(hex) + ')"/><path d="' + d + '" fill="none" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5" stroke-linejoin="round"/>' : '<path fill-rule="evenodd" d="' + d + '" fill="rgba(' + r + ',' + g + ',' + b + ',' + rlA(hex) + ')" stroke="rgba(' + r + ',' + g + ',' + b + ',' + la + ')" stroke-width="1.5" stroke-linejoin="round"/>') +
       '<g clip-path="url(#' + p + 'c)" fill="none" stroke="#FFFFFF" stroke-linejoin="round">' + [1, 0.8, 0.6, 0.4, 0.2].map(function (f) { return '<path d="' + d + '" stroke-width="' + (hl * 2 * f).toFixed(1) + '" stroke-opacity="0.044"/>'; }).join('') + '</g>';
   }
   function rlTextCol(hex) {                           // 定規の上の文字の色：定規が暗い時は、白っぽく、明るい時は、こげ茶（本体の見た目の明るさで決める）
-    hex = rlBase(hex); var n = parseInt(hex.slice(1), 16), e = function (v) { return 255 + (v - 255) * RL_ALPHA; };
+    hex = rlBase(hex); var n = parseInt(hex.slice(1), 16), e = function (v) { return 255 + (v - 255) * rlA(hex); };
     return 0.299 * e(n >> 16 & 255) + 0.587 * e(n >> 8 & 255) + 0.114 * e(n & 255) < 160 ? '#FFFDF8' : '#4A3238';
   }
   function rlBase(hex) { return RL_RAINBOW[String(hex).toUpperCase()] || hex; }
@@ -5192,11 +5270,9 @@
   $('mt-mv').addEventListener('click', function () { MT.mvOn = !MT.mvOn; MT.off = [0, 0]; requestDraw(false); rulerSync(); });       // 「動かす」：入／切（切にすると、もとの位置にもどる）
   $('mt-up').addEventListener('click', function () { MT.up = !MT.up; scheduleSave(); requestDraw(false); rulerSync(); });       // 「下の段も塗る」：入／切
   $('mt-done').addEventListener('click', function () {       // 「完了」：全部の段を決め終えた。点線を消して、カウンターを0にもどす（編み始める状態）
-    var hasSrc = strokes.some(function (o) { return o.rsrc; }); if (hasSrc) MT.ask = true;       // 聞いている間は、自動でしまわない
     MT.done = true; MT.sel = MT.rounds.length; MT.redo = false; MT.cur = null; MT.pend = []; MT.pendShape = null; setCount(0);
-    if (hasSrc) {       // 定規にした塗りが、あれば、消すか、のこすか、聞く（まわりを押しても、のこす）
-      showModal('定規にした塗りを、消しますか？\n（「定規を直す」で、また出てきます）', '消す', function () { MT.ask = false; mtHide(); rulerSync(); }, true, '残す', function () { MT.ask = false; strokes.forEach(function (o) { if (o.rsrc) o.rg = 1; delete o.rsrc; }); ver++; scheduleSave(); rulerSync(); });
-    } scheduleSave(); requestDraw(false); rulerSync(); showNote('完了しました。カウンターを0にもどしました');
+    mtHide();       // 定規を作るための塗りは、聞かずに、しまう（「修正」で、また出てくる）
+    scheduleSave(); requestDraw(false); rulerSync(); showNote('完了しました。段数カウンターの＋／−で、定規を使えます');
   });
   $('mt-ok').addEventListener('click', function () { MT.sel = MT.rounds.length; MT.redo = false; requestDraw(false); rulerSync(); });       // 保存ずみの段の選択を終えて、次の段へ
   $('mt-sel').addEventListener('change', function () { MT.rs = []; MT.sel = +this.value; MT.redo = false; MT.cur = null; MT.pend = []; MT.pendShape = null; requestDraw(false); rulerSync(); });
@@ -5223,14 +5299,26 @@
     if (MT.pend.length || MT.pendShape || MT.cur) { MT.pend = []; MT.pendShape = null; MT.cur = null; MT.redo = false; requestDraw(false); rulerSync(); return; }
     if (MT.sel < MT.rounds.length && MT.rounds[MT.sel] && MT.rounds[MT.sel].length) {
       var di = MT.sel;
-      showModal('「' + mtLabel(di) + '」の形を、消しますか？', '消す', function () {
+      showModal('「' + mtLabel(di) + '」の形を、削除しますか？', '削除', function () {
+        mtDropPaint(di);       // その段を作った塗りも、一緒に消す（形を消す前に、探す）
         if (di === MT.rounds.length - 1) { MT.rounds.pop(); while (MT.rounds.length && !MT.rounds[MT.rounds.length - 1].length && !(MT.fnd && MT.rounds.length === 1)) MT.rounds.pop(); MT.sel = Math.min(di, MT.rounds.length); }
         else MT.rounds[di] = [];
         MT.redo = false; MT.rs = []; scheduleSave(); requestDraw(false); rulerSync();
       });
     }
   });
-  $('mt-clear').addEventListener('click', function () { var has = MT.stash.length || strokes.some(function (o) { return o.rsrc || o.rg; }); showModal(has ? '記憶した段と、定規にした塗りを、すべて消しますか？' : '記憶した段を、すべて消しますか？', '消す', function () { var before = strokes.slice(); clearSel(); MT.stash = []; strokes = strokes.filter(function (o) { return !o.rsrc && !o.rg; }); if (strokes.length !== before.length) { ver++; commit(before); } MT.rounds = []; MT.rs = []; MT.cur = null; MT.pend = []; MT.pendShape = null; MT.sel = 0; MT.redo = false; scheduleSave(); requestDraw(false); rulerSync(); }, true, '消さない'); });
+  function mtDropPaint(k) {       // 段を作った図形の塗り：同じ色で、この段の場所にあって、ほかの同じ色の段より、この段に近いもの
+    var old = MT.rounds[k]; if (!old || !old.length) return;
+    clearSel(); var b = mtBox(old), col = String(old.col).toUpperCase();
+    var far = function (o, i) { var R = mtBox(MT.rounds[i]), F = frameOf(o); return Math.abs(F.minX - R.x0) + Math.abs(F.maxX - R.x1) + Math.abs(F.minY - R.y0) + Math.abs(F.maxY - R.y1); };
+    var drop = strokes.filter(function (o) {
+      if (!(o.rsrc || o.rg) || o.rsp || ['f', 'r', 'e', 'g', 'p'].indexOf(o.k) < 0 || String(o.c).toUpperCase() !== col) return false;
+      var F = frameOf(o), d = far(o, k); if (F.maxX < b.x0 || F.minX > b.x1 || F.maxY < b.y0 || F.minY > b.y1) return false;
+      return !MT.rounds.some(function (R, i) { return i !== k && R.length && String(R.col).toUpperCase() === col && far(o, i) < d; });
+    });
+    if (drop.length) { var before = strokes.slice(); strokes = strokes.filter(function (o) { return drop.indexOf(o) < 0; }); ver++; commit(before); }
+  }
+  $('mt-clear').addEventListener('click', function () { var has = MT.stash.length || strokes.some(function (o) { return o.rsrc || o.rg; }); showModal(has ? '記憶した段と、定規にした塗りを、すべて削除しますか？' : '記憶した段を、すべて削除しますか？', '全部削除', function () { var before = strokes.slice(); clearSel(); MT.stash = []; strokes = strokes.filter(function (o) { return !o.rsrc && !o.rg && !o.rsp; }); RSM_LIST = []; if (strokes.length !== before.length) { ver++; commit(before); } MT.rounds = []; MT.rs = []; MT.cur = null; MT.pend = []; MT.pendShape = null; MT.sel = 0; MT.redo = false; scheduleSave(); requestDraw(false); rulerSync(); }, true, '削除しない'); });
   $('rl-off').addEventListener('click', function () { if (!img) return; if (rulerIsOn(false)) RL.on = false; else rulerShow(); requestDraw(false); rulerSync(); syncUI(); });       // 押すたびに、非表示 ⇄ 表示
   function rsmAs(fn) {                                   // 図形を貼っている間（内部で、一時的に図形の道具）も、画面の表示は、定規のまま：表示を更新する間だけ、道具を、定規にもどして見せる
     if (!RSM) return fn();
@@ -5281,11 +5369,11 @@
   var mtcEl = document.createElement('div'); mtcEl.id = 'mt-card'; document.querySelector('#mk-bar .cb-line2').appendChild(mtcEl);
   mtcEl.innerHTML = '<div class="mtc-head"><div class="mtc-msg" aria-live="polite"><span id="mtc-kind"></span><span id="mtc-title"></span></div>' +
     '<button type="button" class="tl-btn mtc-ic" id="mtc-undo" aria-label="もどす"></button><button type="button" class="tl-btn mtc-ic" id="mtc-redo" aria-label="やりなおす"></button>' +
-    '<button type="button" class="tl-btn mtc-txt" id="mtc-gear" aria-expanded="false" aria-controls="mtc-set" aria-label="その他（設定など）" title="その他（設定など）">⋯</button><button type="button" class="tl-btn mtc-txt" id="mtc-quit">定規を非表示</button></div>' +
-    '<div class="mtc-ctl" id="mtc-ctl"><button type="button" class="tl-btn" id="mtc-prev" aria-label="前の段">‹</button><button type="button" class="tl-btn accent" id="mtc-fix">定規を直す</button></div>' +
+    '<button type="button" class="tl-btn mtc-txt" id="mtc-gear" aria-expanded="false" aria-controls="mtc-set" aria-label="その他（設定など）" title="その他（設定など）">⋯</button><button type="button" class="tl-btn mtc-txt" id="mtc-quit">非表示</button></div>' +
+    '<div class="mtc-ctl" id="mtc-ctl"><button type="button" class="tl-btn" id="mtc-prev" aria-label="前の段">‹ 前<span class="mtc-dan">の段</span></button><button type="button" class="tl-btn" id="mtc-fix">修正</button></div>' +
     '<div id="mtc-set" hidden></div>';
   ['mt-shape-w', 'mt-rep', 'mt-del', 'mt-redo', 'mt-ok'].forEach(function (id) { $('mtc-ctl').appendChild($(id)); });
-  $('mtc-ctl').insertAdjacentHTML('beforeend', '<button type="button" class="tl-btn" id="mtc-next" aria-label="次の段">›</button>');
+  $('mtc-prev').insertAdjacentHTML('afterend', '<button type="button" class="tl-btn" id="mtc-next" aria-label="次の段">次<span class="mtc-dan">の段</span> ›</button>');       // 前と次は、となりどうしに
   $('mtc-ctl').appendChild($('mt-done')); $('mt-done').classList.remove('accent');       // 早く押しすぎないよう、「完了」は、ひかえめな色
   $('mtc-quit').insertAdjacentElement('afterend', $('mt-clear')); $('mt-clear').className = 'tl-btn mtc-txt';
   ['mt-cp-w', 'mt-fnd', 'mt-up', 'mt-mv', 'mt-colmode-w'].forEach(function (id) { $('mtc-set').appendChild($(id)); });
@@ -5297,12 +5385,94 @@
   function mtcSetOpen(v) { $('mtc-set').hidden = !v; $('mtc-gear').setAttribute('aria-expanded', v ? 'true' : 'false'); $('mtc-gear').classList.toggle('accent', v); }
   $('mtc-gear').addEventListener('click', function () { mtcSetOpen($('mtc-set').hidden); });
   $('mtc-quit').addEventListener('click', function () { mtcSetOpen(false); MT.hide = !MT.hide; requestDraw(false); rulerSync(); syncUI(); });       // 押すたびに、非表示 ⇄ 表示（段は残る）
-  function mtcGo(i) { clearSel(); var s = $('mt-sel'); s.value = String(i); s.dispatchEvent(new Event('change')); }
+  function mtcGo(i) { if (mtcFixing()) mtcApply(); clearSel(); var s = $('mt-sel'); s.value = String(i); s.dispatchEvent(new Event('change')); }
   $('mtc-prev').addEventListener('click', function () { if (MT.sel > 0) mtcGo(MT.sel - 1); });
   $('mtc-next').addEventListener('click', function () { if (MT.sel < MT.rounds.length - 1) mtcGo(MT.sel + 1); });
-  $('mtc-fix').addEventListener('click', function () {       // 編んでいる時：カウンターの段（なければ、いちばん下の段）を、直せるようにする
+  $('mtc-fix').addEventListener('click', function () { MT.fixing = chartId || 1;       // 編んでいる時：カウンターの段（なければ、いちばん下の段）を、直せるようにする
     var i = Math.min(Math.max(count - 1, 0), Math.max(MT.rounds.length - 1, 0));
     MT.sel = i; MT.done = false; mtShow(); MT.redo = false; MT.cur = null; MT.pend = []; MT.pendShape = null; MT.rs = []; mtcSetOpen(false); scheduleSave(); requestDraw(false); rulerSync();
+  });
+  // 修正中の形のメニュー：選んだ段を、同じ場所・同じ大きさのまま、別の形に、その場で置きかえる（新しい図形は作らない）
+  $('mt-redo').insertAdjacentHTML('beforebegin', '<label class="rl-pill" id="mtc-chg-w" hidden><select id="mtc-chg" aria-label="形を変える"></select></label>');
+  $('mtc-chg').innerHTML = Array.prototype.filter.call($('mt-shape').options, function (o) { return o.value !== 'trace'; }).map(function (o) { return '<option value="' + o.value + '">' + o.textContent + '</option>'; }).join('') + '<option value="now" hidden>なぞる</option><option value="trace">なぞる</option>';
+  function mtcShapeOf(poly) {       // その段が、いま、どの形か（四角・円など。どれにも似ていなければ「なぞる」）
+    var b = mtBox(poly), lim = Math.max(b.x1 - b.x0, b.y1 - b.y0) * 0.05, best = 'now', bd = lim;
+    function far(P, Q) { var m = 0; P.forEach(function (q) { var near = Infinity; for (var i = 0; i < Q.length; i++) { var a = Q[i], c = Q[(i + 1) % Q.length], vx = c[0] - a[0], vy = c[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); near = Math.min(near, Math.hypot(a[0] + vx * t - q[0], a[1] + vy * t - q[1])); } m = Math.max(m, near); }); return m; }
+    Array.prototype.forEach.call($('mtc-chg').options, function (o) {
+      if (o.value === 'now' || o.value === 'trace') return;
+      (o.value === 'circle' ? ['circle', 'oval'] : [o.value]).forEach(function (kind) {
+        var c = mtMake(kind, [b.x0, b.y0], [b.x1, b.y1]); if (!c) return; var d = Math.max(far(poly, c), far(c, poly)); if (d < bd) { bd = d; best = o.value; }
+      });
+    });
+    if (best === 'tri' && Math.abs((b.x1 - b.x0) - (b.y1 - b.y0) * 1.1547) < lim) best = 'tri-equi';
+    return best;
+  }
+  $('mtc-chg').addEventListener('change', function () {
+    var v = this.value, k = MT.sel, old = MT.rounds[k]; if (v === 'now' || !old || !old.length) return;
+    clearSel(); MT.cur = null; MT.pend = []; MT.pendShape = null;
+    if (v === 'trace') { MT.how = 'trace'; PEN.mtHow = 'trace'; MT.redo = true; saveSt(); showNote('新しい形を、なぞってください'); requestDraw(false); rulerSync(); return; }
+    var b = mtBox(old), np = mtMake(v, [b.x0, b.y0], [b.x1, b.y1]); if (!np) { showNote('画面を大きくしてから、変えてください'); return; }
+    if (old.col) np.col = old.col;
+    var far = function (o, i) { var R = mtBox(MT.rounds[i]), F = frameOf(o); return Math.abs(F.minX - R.x0) + Math.abs(F.maxX - R.x1) + Math.abs(F.minY - R.y0) + Math.abs(F.maxY - R.y1); }, src = null, bd = Infinity;
+    strokes.forEach(function (o) {       // この段を作った図形の塗り（「残す」を選んだ分も）：同じ色で、ほかの段より、この段に近いもの
+      if (!(o.rsrc || o.rg) || o.rsp || ['f', 'r', 'e', 'g', 'p'].indexOf(o.k) < 0 || String(o.c).toUpperCase() !== String(old.col).toUpperCase()) return;
+      var d = far(o, k), F = frameOf(o); if (d >= bd || F.maxX < b.x0 || F.minX > b.x1 || F.maxY < b.y0 || F.minY > b.y1) return;
+      if (MT.rounds.some(function (R, i) { return i !== k && R.length && String(R.col).toUpperCase() === String(old.col).toUpperCase() && far(o, i) < d; })) return;
+      bd = d; src = o;
+    });
+    if (src) { var before = strokes.slice(); strokes = strokes.filter(function (o) { return o !== src; }); ver++; commit(before); }       // 元の図形の塗りは、古い形なので、消す
+    MT.rounds[k] = np; scheduleSave(); requestDraw(false); rulerSync();
+  });
+  // 修正モード：「修正完了」を押すまで、ほかの段も、つづけて直せる（カウンターの数は、そのまま）
+  function mtcFixing() { return !!MT.fixing && MT.fixing === (chartId || 1) && !MT.done && MT.rounds.length > 0; }
+  function mtcApply() { var ei = rlEditItems(); if (ei) { MT.sel = rlBackIdx(); toRuler(ei); } }       // 選んで直した図形を、その段に、反映する
+  $('mt-ok').insertAdjacentHTML('afterend', '<button type="button" class="tl-btn" id="mtc-end" hidden>修正完了</button>');
+  $('mtc-ctl').insertBefore($('mt-shape-w'), $('mt-del')); $('mtc-ctl').insertBefore($('mtc-chg-w'), $('mt-del'));       // 図形のマーク → 削除 の順
+  $('mtc-end').addEventListener('click', function () {
+    mtcApply(); clearSel(); MT.fixing = null; MT.done = true; MT.sel = MT.rounds.length; MT.redo = false; MT.cur = null; MT.pend = []; MT.pendShape = null;
+    mtcSetOpen(false); mtHide(); scheduleSave(); requestDraw(false); rulerSync(); showNote('修正を終えました');
+  });
+  var mtcK = 0;
+  ['mt-ok', 'mt-redo'].forEach(function (id) {       // 修正中の「決定」のあとも、同じ段にとどまる（新しい段を作る画面に、ならないように）
+    $(id).addEventListener('click', function () { mtcK = MT.sel; }, true);
+    $(id).addEventListener('click', function () { if (mtcFixing() && MT.sel >= MT.rounds.length && !MT.redo) { MT.sel = Math.min(mtcK, MT.rounds.length - 1); requestDraw(false); rulerSync(); } });
+  });
+  $('mt-done').addEventListener('click', function () {       // 置いたまま（決定まえ）の図形・なぞりがあれば、決定してから、完了する
+    if (rsmN()) rsmCommit(); else if (rlEditItems()) mtcApply(); else if (MT.pend.length || MT.pendShape) mtConfirm();
+  }, true);
+  // 形のメニュー：「図形一覧」と同じ絵・同じ窓を使う。閉じている時は、マークだけ
+  var MTC_SHAPES = [['rect', 'rect'], ['fill', 'circle'], ['tri-equi', 'tri-equi'], ['tri-iso', 'tri'], ['oval', 'ellipse'], ['dia', 'diamond'], ['hex', 'hex'], ['half-u', 'half'], ['arch-u', 'arch'], ['fan', 'fan'], ['lens', 'lens'], ['freeh', 'trace']];       // [図形一覧の名前, 自由定規の名前]
+  function mtcSvg(value) {       // 定規の図形は、赤い点線（ふつうの図形一覧と、見分けられるように）
+    var key = '', i, it, src, inner = ''; MTC_SHAPES.forEach(function (m) { if (m[1] === value) key = m[0]; });
+    if (key === 'freeh') inner = '<path d="M7.78 6.19 A4.3 4.3 0 0 1 16.22 6.19 A4.3 4.3 0 0 1 18.83 14.22 A4.3 4.3 0 0 1 12.00 19.18 A4.3 4.3 0 0 1 5.17 14.22 A4.3 4.3 0 0 1 7.78 6.19z"/>';
+    else if (key === 'arch-u') inner = '<path d="M2.5 18a9.5 9.5 0 0 1 19 0h-4.5a5 5 0 0 0-10 0z"/>';
+    else {
+      for (i = 0; i < SHAPE_LIST.length; i++) if (SHAPE_LIST[i].v === key) it = SHAPE_LIST[i];
+      if (it && it.svg) inner = it.svg; else { src = $('mk-shapeseg').querySelector('[data-shape="' + key + '"] svg'); inner = src ? src.innerHTML : ''; }
+    }
+    return '<svg class="mtc-red" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg>';
+  }
+  var mtcPopSel = null;       // 図形一覧の窓を、自由定規で使っている間だけ、入る
+  function mtcPop(sel) {
+    var g = $('sp-grid'), now = sel.value === 'now' ? 'trace' : sel.value; g.innerHTML = ''; g.classList.remove('hol', 'cutm'); g.classList.add('mtruler'); mtcPopSel = sel;
+    MTC_SHAPES.forEach(function (m) {
+      var o = sel.querySelector('option[value="' + m[1] + '"]'); if (!o) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'sp-item' + (m[1] === now ? ' on' : ''); b.setAttribute('data-mtv', m[1]);
+      b.innerHTML = mtcSvg(m[1]) + '<span>' + o.textContent + '</span>'; g.appendChild(b);
+    });
+    $('shape-pop').hidden = false;
+  }
+  $('sp-grid').addEventListener('click', function (e) {       // 図形一覧の、いつもの動きより先に受ける
+    var b = e.target.closest('[data-mtv]'); if (!b || !mtcPopSel) return;
+    e.stopImmediatePropagation(); var sel = mtcPopSel, v = b.getAttribute('data-mtv'); mtcPopSel = null; closeShapePop();
+    if (v !== sel.value) { sel.value = v; sel.dispatchEvent(new Event('change')); }
+  }, true);
+  var mtcPicks = ['mt-shape', 'mtc-chg'].map(function (id) {
+    var sel = $(id), box = sel.parentNode, face = document.createElement('span'); box.classList.add('mtc-pick'); face.className = 'mtc-face'; box.appendChild(face); box.setAttribute('role', 'button'); box.tabIndex = 0; box.setAttribute('aria-haspopup', 'true'); sel.tabIndex = -1;
+    box.addEventListener('click', function (e) { e.preventDefault(); mtcPop(sel); });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mtcPop(sel); } });
+    var draw = function () { var v = sel.value === 'now' ? 'trace' : sel.value; face.innerHTML = mtcSvg(v) + '<i></i>'; var nm = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent : ''; box.title = nm; box.setAttribute('aria-label', '形を選ぶ（いまは ' + nm + '）'); };
+    sel.addEventListener('change', function () { setTimeout(draw, 0); }); draw(); return draw;
   });
   function mtcOff() {       // いつもの操作盤に、もどす
     var card = $('mk-card'); if (!card.classList.contains('mtcard')) return;
@@ -5313,28 +5483,42 @@
     var nR = MT.rounds.length, sel = MT.sel, isNew = sel >= nR, made = !!(MT.pend.length || MT.pendShape || rsmN()), pend = made || !!rlEditItems();
     var use = nR > 0 && MT.done && isNew && !pend && !MT.redo && !MT.cur, name = mtLabel(sel), kind, title;
     $('mt-card').setAttribute('data-state', use ? 'ready' : 'make');
-    if (use) { kind = '✓ 自由定規が使えます'; title = 'カウンターの＋／−で定規が動きます'; if ($('mt-clear').parentNode !== $('mtc-set')) $('mtc-set').appendChild($('mt-clear')); if ($('mtc-quit').parentNode === $('mtc-set')) $('mtc-gear').insertAdjacentElement('beforebegin', $('mtc-quit')); }
+    if (use) { kind = '✓ 自由定規が使えます'; title = '段数カウンターの＋／−で定規が動きます'; if ($('mt-clear').parentNode !== $('mtc-set')) $('mtc-set').appendChild($('mt-clear')); if ($('mtc-quit').parentNode === $('mtc-set')) $('mtc-gear').insertAdjacentElement('beforebegin', $('mtc-quit')); }
     else {
-      if ($('mt-clear').parentNode === $('mtc-set')) $('mtc-gear').insertAdjacentElement('afterend', $('mt-clear'));       // 作っている間は「リセット」を出し、「非表示」は「⋯」の中に
+      if (mtcFixing() || (!isNew && MT.redo)) $('mtc-set').appendChild($('mt-clear'));       // 修正でかき直す時は、「リセット」も「⋯」の中に（1行に収める）
+      else if ($('mt-clear').parentNode === $('mtc-set')) $('mtc-gear').insertAdjacentElement('afterend', $('mt-clear'));       // 作っている間は「リセット」を出し、「非表示」は「⋯」の中に
       if ($('mtc-quit').parentNode !== $('mtc-set')) $('mtc-set').appendChild($('mtc-quit'));
-      kind = isNew ? '✎ 作成中（まだ使えません）' : '✎ 直しています（まだ使えません）';
-      if (made) title = name + 'を作成中';
-      else if (!isNew && !MT.redo) title = name + 'を直します（直す段はタップで選べます）';
-      else title = MT.how === 'trace' ? name + 'の外側を<br class="mtc-n"><span class="mtc-n">なぞる</span><span class="mtc-w">なぞってください</span>' : name + 'が隠れる<span class="mtc-w">ように</span><br class="mtc-n">図形を<span class="mtc-n">置く</span><span class="mtc-w">置いてください</span>';       // 定規は、段を隠すので、外側を囲んでもらう（せまい画面は、短い言い方で2行）
+      var fixing = mtcFixing();
+      kind = !isNew ? '✎ ' + name + 'を修正中' : made ? '✎ ' + name + 'を作成中' : '✎ 自由定規を作成する';
+      var empty = !isNew && !(MT.rounds[sel] && MT.rounds[sel].length);       // 削除して、空になった段：新しく作れるようにする
+      if (!isNew && !MT.redo && !empty) title = '';
+      else if (made) title = '';
+      else title = name + 'が隠れるようになぞるか、図形を置いてください';       // 定規は、段を隠すので、外側を囲んでもらう
     }
-    $('mtc-quit').textContent = MT.hide ? '定規を表示' : '定規を非表示';
-    if (MT.hide && use) { kind = '定規を非表示中'; title = '「定規を表示」で、また出ます'; }
+    $('mtc-quit').textContent = MT.hide ? '表示' : '非表示';
+    if (MT.hide && use) { kind = '定規を非表示中'; title = '「表示」で、また出ます'; }
     $('mtc-kind').textContent = kind; $('mtc-title').innerHTML = title;       // 中身は、この中で作った文だけ（段の名前と、決まった言葉）
-    var rb = $('mt-redo'); rb.textContent = pend ? (isNew ? '決定して次へ' : '決定') : (MT.redo ? 'かき直し中' : '描き直す'); rb.title = '';
-    rb.hidden = use || (!pend && (isNew || MT.redo));       // まだ何もない時は、「決定」を出さない
+    var rb = $('mt-redo'); rb.textContent = pend ? '決定' : (MT.redo ? 'かき直し中' : '図形を選ぶ'); rb.title = '';
+    rb.hidden = use || (!pend && (isNew || MT.redo || !isNew));
+    var gone = !isNew && !(MT.rounds[sel] && MT.rounds[sel].length);
+    $('mtc-chg-w').hidden = use || isNew || MT.redo || gone;
+    if (!$('mtc-chg-w').hidden && MT.rounds[sel] && MT.rounds[sel].length) { var sh = mtcShapeOf(MT.rounds[sel]); $('mtc-chg').value = sh; $('mtc-chg').options[$('mtc-chg').options.length - 1].textContent = sh === 'now' ? 'なぞり直す' : 'なぞる'; }       // まだ何もない時は、「決定」を出さない
     $('mt-ok').textContent = '決定'; $('mt-done').textContent = '完了';
-    $('mt-shape-w').hidden = use || !(isNew || MT.redo);
+    $('mt-shape-w').hidden = use || (!isNew && !gone);
     if (pend || !isNew) $('mt-cp-w').hidden = true;
     if (use) { $('mt-ok').hidden = true; $('mt-del').hidden = true; $('mt-rep').hidden = true; }
-    if (pend) $('mt-done').hidden = true;
+    if (!use && !mtcFixing() && (pend || nR > 0)) { $('mt-done').hidden = false; $('mt-done').disabled = false; }       // 作っている間は、いつでも「完了」できる
+    var fx = !use && mtcFixing() && !made && !MT.redo;
+    $('mtc-end').hidden = !fx; if (fx) { rb.hidden = true; $('mt-ok').hidden = true; $('mt-done').hidden = true; }
+    mtcPicks.forEach(function (f) { f(); });
+    ['mt-redo', 'mt-ok'].forEach(function (id) { $(id).classList.remove('accent'); });       // 「決定」は、選ばれているように見えないよう、白
     $('mtc-fix').hidden = !use;
     $('mtc-prev').hidden = use || made || nR === 0; $('mtc-prev').disabled = sel <= 0;
-    $('mtc-next').hidden = use || made || sel >= nR - 1;
+    $('mtc-next').hidden = use || made || isNew; $('mtc-next').disabled = sel >= nR - 1;
+  }
+  function rlColorsBack(row) {       // 定規の列に入れた色の丸を、元の場所へ
+    var c = $('mk-colors'); if (c.parentNode !== row) return;
+    var line = document.querySelector('#mk-bar .cb-line2'); line.insertBefore(c, line.querySelector('.cb-edit'));
   }
   function rulerSync(keep) { return rsmAs(function () { return rulerSync0(keep); }); }
   function rulerSync0(keep) {                             // 道具が「定規」の時だけ、説明の行を出す（太さ・濃さ・ペンの先は、見えなくする。色は、使える）
@@ -5359,19 +5543,48 @@
     lb.disabled = !img; lb.classList.toggle('accent', has && PEN.rulerLink); lb.textContent = 'カウンターと連動';
     lb.title = has ? '＋／－で、定規が、1段ずつ動きます（下から数えます）' : '押すと、マス目を探して、連動を始めます';
     var lf = $('ln-fnd'); lf.hidden = !has; lf.textContent = lnFnd ? '作り目あり' : '作り目なし'; lf.classList.toggle('accent', lnFnd); var rw = $('rl-rows-w'); rw.hidden = !has; row.classList.toggle('lk', !rw.hidden); $('rl-rows').value = String(PEN.rulerRows);
-    $('rl-off').textContent = !img || (RL.on && RL.img === img) ? '定規を非表示' : '定規を表示';
+    $('rl-off').textContent = !img || (RL.on && RL.img === img) ? '非表示' : '表示';
     var fr = !!PEN.rulerFrame && !MT.on, tx = row.querySelector('.rl-tx');
     tx.textContent = fr ? (has ? (PEN.frameLink ? 'カウンターの＋／−で動きます' : '板をドラッグで、上下に動かせます') : '1段定規はマス目モードで使います') : 'ドラッグで、上下に動かせます';
-    rw.querySelector('span').textContent = fr ? '隠す幅' : '定規の幅';
-    [].forEach.call($('rl-rows').options, function (o) { o.textContent = fr ? '隠す幅：上下' + o.value + 'マス' : '定規の幅：' + o.value + 'マス分'; }); lb.hidden = false; if (fr) { if (!has) { lb.textContent = 'マス目を探す'; lb.classList.remove('accent'); } else { lb.textContent = 'カウンターと連動'; lb.classList.toggle('accent', PEN.frameLink); lb.title = PEN.frameLink ? '押すと、連動をやめて、手で動かせます' : '押すと、カウンターの＋／−で動くようになります'; } $('rl-rows').value = String(PEN.frameRows); }
+    rw.querySelector('span').textContent = '定規の幅';
+    [].forEach.call($('rl-rows').options, function (o) { o.textContent = fr ? '定規の幅：上下' + o.value + 'マス' : '定規の幅：' + o.value + 'マス分'; }); lb.hidden = false; if (fr) { if (!has) { lb.textContent = 'マス目を探す'; lb.classList.remove('accent'); } else { lb.textContent = 'カウンターと連動'; lb.classList.toggle('accent', PEN.frameLink); lb.title = PEN.frameLink ? '押すと、連動をやめて、手で動かせます' : '押すと、カウンターの＋／−で動くようになります'; } $('rl-rows').value = String(PEN.frameRows); }
     $('mk-card').classList.toggle('rl-on', on);
-    row.classList.remove('two', 'mtw'); $('mk-card').classList.remove('two'); $('mk-colors').style.marginTop = ''; if (!keep) { $('mk-card').classList.remove('rlc'); fitDots(); } $('mk-card').style.paddingBottom = '';
+    row.classList.remove('two', 'mtw'); $('mk-card').classList.remove('two'); $('mk-colors').style.marginTop = ''; $('mk-colors').style.transform = ''; $('mk-colors').style.marginBottom = ''; if (!(on && img && !MT.on && window.innerWidth >= 560 && window.innerWidth < 900)) rlColorsBack(row); if (!keep) { $('mk-card').classList.remove('rlc'); fitDots(); } $('mk-card').style.paddingBottom = '';
     if (on && img && MT.on) { row.hidden = true; mtcSync(); return; }       // 自由定規は、手順カード
     mtcOff();
     row.hidden = !on || !img; row.classList.toggle('noimg', !img); row.inert = !img; if (!on || !img) return;       // 編み図を開く前は、定規のボタンは、出さない（押せないうえに、道具の行に重なっていたため）
     var card = $('mk-card').getBoundingClientRect(), l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     ['mk-row-w', 'mk-row-a', 'mk-row-cap'].forEach(function (id) { var q = $(id).getBoundingClientRect(); if (!q.width || !q.height) return; l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
     if (r < l) return;
+    if (!row.classList.contains('mt') && window.innerWidth >= 560 && window.innerWidth < 900) {       // 直線定規・1段定規：色の丸も、ボタンの列に入れて、横1行にきれいに並べる（入りきる時）
+      var cm1 = $('mk-colors'), ed1 = document.querySelector('#mk-bar .cb-line2 .cb-edit'), eq = ed1 && ed1.getBoundingClientRect(), left1 = card.left + 8, right1 = card.right - 8, need1 = 0, n1 = 0, cw = 0, n2 = 0;
+      if (eq && eq.width && eq.top < b && eq.bottom > t) right1 = eq.left - 8;       // 右はしに「もどす」などがある時は、その手前まで
+      Array.prototype.forEach.call(row.children, function (k1) { if (k1 !== cm1 && k1.offsetParent !== null) { need1 += k1.getBoundingClientRect().width; n1++; } });
+      Array.prototype.forEach.call(cm1.children, function (k2) { if (k2.offsetParent !== null) { cw += k2.getBoundingClientRect().width; n2++; } });
+      need1 += n1 * 10 + cw + Math.max(0, n2 - 1) * (parseFloat(getComputedStyle(cm1).columnGap) || 0) + 18;
+      if (n1 && n2 && need1 <= right1 - left1) {
+        if (cm1.parentNode !== row) row.appendChild(cm1);
+        row.style.left = (left1 - card.left) + 'px'; row.style.width = (right1 - left1) + 'px'; row.style.height = Math.max(b - t, 36) + 'px';
+        return;
+      }
+      if (cm1.parentNode === row) { rlColorsBack(row); return rulerSync(keep); }
+    }
+    if (!row.classList.contains('mt') && window.innerWidth < 560) {       // スマホ：ボタンが少なくて入りきる時は、色の丸を、同じ行の右に（位置だけ動かして、空いた下の段はつめる）
+      var cm5 = $('mk-colors'), bw5 = 0, n5 = 0, ds = Array.prototype.filter.call(cm5.children, function (d) { return d.offsetParent !== null; });
+      Array.prototype.forEach.call(row.children, function (k5) { if (k5.offsetParent !== null) { bw5 += k5.getBoundingClientRect().width; n5++; } });
+      bw5 += Math.max(0, n5 - 1) * 3;
+      if (n5 && ds.length) {
+        var d0 = ds[0].getBoundingClientRect(), dN = ds[ds.length - 1].getBoundingClientRect(), dw = dN.right - d0.left, all5 = bw5 + 14 + dw;
+        if (all5 <= card.width - 16) {
+          var x5 = card.left + (card.width - all5) / 2, ch = cm5.getBoundingClientRect().height;
+          row.style.left = (x5 - card.left) + 'px'; row.style.top = (t - card.top) + 'px'; row.style.width = Math.ceil(bw5 + 2) + 'px'; row.style.height = Math.max(b - t, 36) + 'px';
+          var rq = row.getBoundingClientRect();
+          cm5.style.transform = 'translate(' + (x5 + bw5 + 14 - d0.left) + 'px,' + (rq.top + rq.height / 2 - (d0.top + d0.height / 2)) + 'px)';
+          cm5.style.marginBottom = -ch + 'px';
+          return;
+        }
+      }
+    }
     var cq = $('mk-colors').getBoundingClientRect(); if (cq.width && cq.top < b - 4 && cq.left > r) r = Math.max(r, cq.left - 8);       // 色の丸が、同じ行の右にある時は、そこまで広く使う
     if (window.innerWidth >= 560 && window.innerWidth < 900) r = card.right - (l - card.left);       // 中くらいの幅：右はしまで使って、1行におさめる
     if (window.innerWidth < 900 && (!row.classList.contains('mt') || window.innerWidth >= 561)) { l = card.left + 8; r = card.right - 8; }       // 自由定規（中くらいの幅）：左右いっぱいに使って、①形と②段を、1行におさめる
@@ -5401,6 +5614,12 @@
           if (cq2.width && cq2.left > l && cq2.top < t + row.scrollHeight - 2 && cq2.bottom > t && w2 >= 120 && w2 < row.clientWidth - 1) { row.style.width = w2 + 'px'; row.style.height = ''; } else break;
         }
         var cEl = $('mk-card'), need = (t - card.top) + row.scrollHeight + 6, chh = cEl.getBoundingClientRect().height; row.style.height = row.scrollHeight + 'px'; if (need > chh) cEl.style.paddingBottom = Math.ceil(need - chh + (parseFloat(getComputedStyle(cEl).paddingBottom) || 0)) + 'px'; }
+    }
+    if (!row.classList.contains('mt') && window.innerWidth >= 900) {       // 広い画面の直線定規・1段定規：色の丸を、ボタンのすぐ右に、高さもそろえて並べる
+      var cm9 = $('mk-colors'), end = 0, mid = 0;
+      Array.prototype.forEach.call(row.children, function (k9) { if (k9.offsetParent !== null) { var q9 = k9.getBoundingClientRect(); if (q9.right > end) { end = q9.right; mid = q9.top + q9.height / 2; } } });
+      var c9 = cm9.getBoundingClientRect();
+      if (end && c9.width && c9.left > end + 10) cm9.style.transform = 'translate(' + (end + 10 - c9.left) + 'px,' + (mid - c9.top - c9.height / 2) + 'px)';
     }
   }
   window.addEventListener('resize', function () { rulerSync(); });       // 画面の向き・幅が変わったら、定規の行の位置も、合わせ直す
@@ -8020,6 +8239,16 @@
     if (!ok) return;
     hideFillPop(); try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
   }
+  function gridClampW(st, w) {       // マス目モードの直線は、1マスより太くしない（「太」でも、となりの段にはみ出さない）
+    if (!(gridOn && grid) || st.k !== 'l' || st.free || st.ah || st.ink || !st.p || st.p.length < 2 || !gridInside(st.p[0])) return w;
+    var a = gTo(st.p[0]), b = gTo(st.p[1]), i = gCellI(a[0]), j = gCellJ(a[1]);
+    return Math.min(w, Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]) ? gY(j + 1) - gY(j) : gX(i + 1) - gX(i));
+  }
+  function noThick() {       // マス目モードの直線では、「太」は使わない（1マスに収まらず、「中」と同じになるため）
+    if (!(gridOn && grid)) return false;
+    var t = PEN.tool === 'select' ? selTarget() : null;
+    return PEN.tool === 'line' || !!(t && t.k === 'l' && !t.ah && !t.ink);
+  }
   function startPaint(e) {
     resetSnap();
     painting = true; pid = e.pointerId; penStroke = e.pointerType === 'pen';
@@ -8038,6 +8267,7 @@
     if (PEN.tool === 'memo' && (PEN.memo === 'text' || PEN.memo === 'stamp')) { cur = null; requestDraw(false); return; }         // メモ（文字）：ドラッグでは、何も描かない（ちょんと触れた時だけ、文字を置く）
     var k = (PEN.tool === 'tri' || PEN.tool === 'cut' || PEN.tool === 'fan' || ((PEN.tool === 'dia' || PEN.tool === 'half' || PEN.tool === 'hex' || PEN.tool === 'free') || PEN.tool === 'lens' || PEN.tool === 'my' || PEN.tool === 'bucket')) ? 'f' : (PEN.tool === 'line' || PEN.tool === 'arrow' || PEN.tool === 'restore') ? 'l' : (PEN.tool === 'rect' ? 'r' : (PEN.tool === 'ellipse' ? 'e' : 'p'));
     cur = { k: k, c: PEN.color, a: PEN.alpha, w: PEN.width / scale, p: [] };
+    if (PEN.tool === 'line' && noThick()) cur.w = Math.min(cur.w, 18 / scale);
     if (rvTool() && (k === 'l' || k === 'r')) cur.rv = 1;       // 復元マーカー：色は塗らず、なぞった所を、もとの色にもどす
     if (RSM) cur.rsp = 1;       // 定規で貼っている図形：貼っている最中から、定規の色で見せる
     if (PEN.tool === 'memo') { cur.c = PEN.memoColor; cur.a = 1; cur.w = MEMO_PEN_PX[PEN.memoW] / scale; cur.ink = true; }       // メモペン：色が、そのまま出る（濃さは、いつも100%）
@@ -8073,6 +8303,7 @@
       else { cur.sc = [gCellI(qg0[0]), gCellJ(qg0[1])]; cur.p[0] = gFrom([gX(cur.sc[0]), gY(cur.sc[1])]); cur.p.push(gFrom([gX(cur.sc[0] + 1), gY(cur.sc[1] + 1)])); requestDraw(false); return; }
     }
     if (k !== 'p' && !cur.fh) cur.p.push(cur.p[0].slice());
+    cur.w = gridClampW(cur, cur.w);
     if (rsLock && k === 'l') rsGridFix();
     if (cur.tri) triFromBox(cur, cur.a0, cur.a0);
     if (cur.fan) fanFromBox(cur, cur.a0, cur.a0);
@@ -8347,7 +8578,7 @@
         requestDraw(false);
       }
     } else if (mode === 'mtrace') {
-      if (e.pointerId === MT.pid && MT.cur) { var mq = toImg(e), ml = MT.cur[MT.cur.length - 1]; if (MT.how === 'shape' || MT.how === 'fan') MT.cur[1] = mq; else if (Math.hypot(mq[0] - ml[0], mq[1] - ml[1]) * scale >= 3) { MT.cur.push(mtSnapPt(mq, 11)); if (MT.raw) MT.raw.push(mq); } requestDraw(false); }
+      if (e.pointerId === MT.pid && MT.cur) { var mq = toImg(e), ml = MT.cur[MT.cur.length - 1]; if (MT.how === 'shape' || MT.how === 'fan') MT.cur[1] = mq; else if (Math.hypot(mq[0] - ml[0], mq[1] - ml[1]) * scale >= 3) { MT.cur.push(mtSnapPt(mq, MT.rad || 11)); if (MT.raw) MT.raw.push(mq); } requestDraw(false); }
     } else if (mode === 'rgc') {
       rgSlideC(e);
     } else if (mode === 'rlm' && rlm) {
@@ -8740,12 +8971,14 @@
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 6 40, crosshair';
   }
   var palMemo = null;
-  function rlShow(hex) { return rlMix(hex, RL_ALPHA); }       // 定規の本当の見た目の色（板の色を、白に、定規の濃さでまぜたもの）。色の丸・見本に使う
+  function rlShow(hex) { return rlMix(hex, rlA(hex)); }       // 定規の本当の見た目の色（板の色を、白に、定規の濃さでまぜたもの）。色の丸・見本に使う
   function syncPalette(memo, ruler) {                // 色の丸：メモの時は、メモの色に／定規の時は、定規の見た目の色（見た目だけ。data-c は、蛍光ペンの色のまま）に、入れかえる
-    var key = memo ? 'm' : ruler ? 'r' : 'p'; if (palMemo === key) return; palMemo = key;
+    var key = memo ? 'm' : ruler ? (MT.on ? 'rf' : 'rl') : 'p'; if (palMemo === key) return; palMemo = key;
     document.querySelectorAll('.mk-dot').forEach(function (b, i) {
       if (!b.dataset.hc) b.dataset.hc = b.getAttribute('data-c');
-      var c = memo ? MEMO_COLORS[i] : b.dataset.hc;
+      var list = (ruler && !memo) ? (MT.on ? RL_FREE : [RL_MOCHA]) : null;       // 定規：丸の数を、定規の色の数にする
+      var c = memo ? MEMO_COLORS[i] : list ? (list[i] || b.dataset.hc) : b.dataset.hc;
+      b.hidden = !!list && i >= list.length; b.style.display = b.hidden ? 'none' : '';
       b.setAttribute('data-c', c); b.style.background = (ruler && !memo) ? rlShow(c) : c;
     });
   }
@@ -8768,7 +9001,7 @@
     document.querySelectorAll('.mk-dot').forEach(function (b) {
       b.classList.toggle('on', !b.hidden && b.getAttribute('data-c').toLowerCase() === showCol.toLowerCase());
     });
-    var isPreset = (memoPal ? MEMO_COLORS : COLORS).some(function (c) { return c.toLowerCase() === showCol.toLowerCase(); }), cl = $('mk-custom-label');       // 好きな色を使っている間は、「＋」の丸が、その色になる
+    var isPreset = (memoPal ? MEMO_COLORS : (!tgE && PEN.tool === 'ruler') ? (MT.on ? RL_FREE : [RL_MOCHA]) : COLORS).some(function (c) { return c.toLowerCase() === showCol.toLowerCase(); }), cl = $('mk-custom-label');       // 好きな色を使っている間は、「＋」の丸が、その色になる
     var cc = memoPal ? PEN.memoCustom : PEN.custom, shown = !isPreset ? showCol : cc;       // 好きな色の丸：いま使っている色（好きな色の時）／なければ、前に選んだ好きな色
     cl.classList.toggle('custom-on', !isPreset); cl.classList.toggle('custom-has', !!shown); cl.style.background = shown ? ((!tgE && PEN.tool === 'ruler') ? rlShow(shown) : shown) : '';
     cl.title = cc ? '好きな色（使っている時に、もう一度押すと、色を変えられます）' : '好きな色を追加';
@@ -8782,7 +9015,7 @@
     viewer.classList.toggle('insel', PEN.tool === 'select');
     syncBarScroll();
     tallySync(); rulerSync();                                                      // かぞえる・定規
-    document.querySelectorAll('.mk-w').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-w') === (PEN.tool === 'erase' ? PEN.eraseW : (PEN.tool === 'memo' ? PEN.memoW : PEN.width))); });
+    document.querySelectorAll('.mk-w').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-w') === (PEN.tool === 'erase' ? PEN.eraseW : (PEN.tool === 'memo' ? PEN.memoW : (noThick() ? Math.min(PEN.width, 18) : PEN.width)))); });
     document.querySelectorAll('.mk-a').forEach(function (b) {
       var a = +b.getAttribute('data-a'), dot = b.querySelector('i');
       b.classList.toggle('on', a === showAl); if (dot) { dot.style.background = showCol; dot.style.opacity = a; }
@@ -8843,7 +9076,7 @@
         if (isInk(tg)) { applyToSel({ w: (tg.k === 'x' ? MEMO_FS_PX : MEMO_PEN_PX)[w] * (isNote(tg) ? NOTE_SIZE_K : isStamp(tg) ? STAMP_SIZE_K : 1) }, true); }       // メモペンの太さ／文字の大きさ
         else {
           if (isFillKind(tg) && !holOf(tg)) return;       // 四角・円（塗りつぶし）は、太さを使わない（ボタンは、白抜き）
-          applyToSel({ w: w }, true);
+          applyToSel({ w: gridClampW(tg, w) }, true);
         }
       } else if (PEN.tool === 'memo') { PEN.memoW = w; saveSt(); } else { PEN.width = w; saveSt(); }
       syncUI();
@@ -9187,7 +9420,7 @@
     if (!storageOk) return [];
     try {
       var it = readAll().items[id];
-      if (it && Array.isArray(it.s)) { var tg = {}; (Array.isArray(it.mtr) ? it.mtr : []).forEach(function (n) { tg[n] = 1; }); return it.s.map(function (a, n) { var o = unpack(a); if (o && tg[n]) o.rsrc = 1; if (o && it.mtg && it.mtg.indexOf(n) >= 0) o.rg = 1; return o; }).filter(function (x) { return x; }); }
+      if (it && Array.isArray(it.s)) { var tg = {}; (Array.isArray(it.mtr) ? it.mtr : []).forEach(function (n) { tg[n] = 1; }); return it.s.map(function (a, n) { var o = unpack(a); if (o && tg[n]) o.rsrc = 1; if (o && it.mtp && it.mtp.indexOf(n) >= 0) o.rsp = 1; if (o && it.mtg && it.mtg.indexOf(n) >= 0) o.rg = 1; return o; }).filter(function (x) { return x; }); }
     } catch (e) {}
     return [];
   }
@@ -9255,6 +9488,7 @@
     var all = readAll(), it = all.items[chartId] || {};
     if (strokes.length) it.s = strokes.map(pack); else delete it.s;
     var tgi = []; strokes.forEach(function (o, n) { if (o.rsrc) tgi.push(n); }); if (tgi.length) it.mtr = tgi; else delete it.mtr;
+    var tgp = []; strokes.forEach(function (o, n) { if (o.rsp) tgp.push(n); }); if (tgp.length) it.mtp = tgp; else delete it.mtp;       // 自由定規で決定まえの図形の目印（開き直しても、リセットで消せる）
     var tgg = []; strokes.forEach(function (o, n) { if (o.rg) tgg.push(n); }); if (tgg.length) it.mtg = tgg; else delete it.mtg;       // 定規にした塗りの目印（何番目の線か）
     if (MT.cid === chartId && MT.stash.length) it.mts = MT.stash.map(pack); else delete it.mts;       // 完了で、しまった塗り
     var nLine = countIsFree ? countOther : count, nFree = countIsFree ? count : countOther;
@@ -9398,8 +9632,10 @@
     var ic = function (k) { var e = document.querySelector('#more-pop [data-go="ruler-' + k + '"] .mp-ic'); return e ? e.innerHTML : ''; };
     b.classList.toggle('on', on); b.disabled = !img;
     if (b.getAttribute('data-sub') !== sub) { b.setAttribute('data-sub', sub); var nm = sub === 'free' ? '自由定規' : sub === 'frame' ? '1段定規' : '直線定規'; b.querySelector('.tic').innerHTML = sub === 'frame' ? document.querySelector('#rul-pop [data-rt="frame"] .pn-ic').innerHTML : ic(sub); b.querySelector('.tlb').textContent = nm; b.setAttribute('aria-label', '定規（' + nm + '）'); }
-    document.querySelectorAll('#rul-pop [data-rt]').forEach(function (it) { var k = it.getAttribute('data-rt'), s = it.querySelector('.pn-ic'); if (!s.firstChild) s.innerHTML = ic(k); it.classList.toggle('on', on && sub === k); });
+    var lock = freeLocked();
+    document.querySelectorAll('#rul-pop [data-rt]').forEach(function (it) { var k = it.getAttribute('data-rt'), s = it.querySelector('.pn-ic'); if (!s.firstChild) s.innerHTML = ic(k); it.classList.toggle('on', on && sub === k); if (k === 'free') { it.disabled = lock; it.querySelector('small').textContent = lock ? '「マス目モード」を「切」にすると使えます' : '段の形を作って、隠します'; } });
   }
+  function freeLocked() { return !!(img && grid && gridOn) && !rulerIsOn(true); }       // マス目の編み図（マス目モード「入」）では、自由定規は選べない。もう出ている自由定規は、そのまま使える
   function rulClose() { var pop = $('rul-pop'); if (!pop || pop.hidden) return; pop.hidden = true; $('rul-btn').setAttribute('aria-expanded', 'false'); }
   function rulPick(kind) {
     var free = kind === 'free'; rulClose(); if (free) MT.hide = false; else { PEN.rulerFrame = kind === 'frame'; saveSt(); }
@@ -9415,8 +9651,9 @@
   }
   $('rul-btn').addEventListener('click', function (e) {
     e.stopPropagation(); if (this.disabled) return; penClose(); moreClose();
-    if (PEN.tool !== 'ruler') { rulPick(PEN.rulerFree ? 'free' : PEN.rulerFrame ? 'frame' : 'line'); return; }       // その他から：最後に使った定規へ
+    if (PEN.tool !== 'ruler') { rulPick(PEN.rulerFree && !freeLocked() ? 'free' : PEN.rulerFrame ? 'frame' : 'line'); return; }       // その他から：最後に使った定規へ
     var pop = $('rul-pop'); if (!pop.hidden) { rulClose(); return; }
+    rulSync();       // マス目モードの入／切に合わせて、自由定規の白抜きを直す
     var r = this.getBoundingClientRect(); pop.hidden = false; this.setAttribute('aria-expanded', 'true');
     var w = Math.max(Math.round(r.width), 270); pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - w - 8)) + 'px'; pop.style.top = (r.bottom + 4) + 'px';
   });
